@@ -1,5 +1,9 @@
 # RUFI State College 网站
 
+## 管理后台
+
+[后台入口](https://rufistatecollege.org/admin) · [账号、活动、日志和恢复说明](Admin.md)
+
 ## 首页活动数据
 
 首页通过 ePage 连接 `DB` 查询 `RUFI.dbo.Events`。[首次建表脚本](001-events.sql) 仅在表不存在时建表并导入六条 2026 年示例，重复运行不会重置数据。

@@ -1,6 +1,7 @@
 <EBProj>
   <projectName>RUFI State College</projectName>
-  <projectItems count="363">
+  <projectItems count="364">
+    <page pathname="/admin" />
     <page pathname="/login" alias="登录总入口" />
     <image pathname="/login/banner.jpg" />
     <image pathname="/login/CPY0000.jpg" />

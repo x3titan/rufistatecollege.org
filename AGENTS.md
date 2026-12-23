@@ -1,5 +1,9 @@
 # RUFI State College 项目约定
 
+- HTTPS 运行目录为 `D:\core\www\eServerHttps`。排查线上问题时按 [eServer 日志说明](ePageAI/eServer-Logs.md) 查询相应分类，并按站点和时间核对。
+
+- 修改 HTTPS 实例的 `D:\core\www\eServerHttps\config.xml` 中的 `virtualUrl` 映射后，需要重启同目录的 `eServer.exe` 才能生效。重启后核对目标页面和原首页，不能只看 HTTP 状态码。
+
 **`rufiWebsite/` 是线上目录，任何改动都会立即生效。** 初始文件仅供学习 ePage，不能据此推定正式网站的功能需求。学习和分析时只读查看示例。
 
 - 域名和 HTTPS 已上线。入口为 `rufiWebsite/main/`，页面访问路径为 `/rufiWebsite/目录名/子目录名`，保留大小写和层级。

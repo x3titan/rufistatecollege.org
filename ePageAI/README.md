@@ -4,6 +4,14 @@
 
 ## 学习索引
 
+- [eServer HTTPS 日志排查](eServer-Logs.md) 按页面、事务集、静态文件及 TLS 问题定位日志。
+
+### 管理后台事务集与 g5
+
+参考 [admin/page.xml](../rufiWebsite/admin/page.xml)。`g5.adminCall` 管理单个在途请求，`adminRequest` 通过 `eio.appendString32` 和 `eio.readString32` 交换 JSON。服务端仅接受预定义操作，调用 RUFI 的 `dbo.AdminRequest`。对文本参数先转成 UTF-16LE 十六进制字面量，再用 SQL 变量调用有类型声明的过程，避免把用户输入直接拼到 SQL 语法中。读取多行时先调用 `db.read`，再按列读取。脚本返回给客户端前需排除内部校验字段。
+
+SQL Server 2012 的样式 126 解析本项目的 datetime-local 值时，只有时分会得到 NULL。事务集对 16 位日期时间追加 `:00` 后，已在浏览器验证编辑保存和日志。另已核验账号激活、本人改密、令牌失效和窄屏页面，未用 Studio 验证画布。
+
 ### 从数据库动态生成活动卡片
 
 见 [首页](../rufiWebsite/main/page.xml) 的 `loadPublicEvents` 事务集和 `g5.initEventCards`。Script 1 写入请求标记，Script 2 读取标记，通过 `db.executeQuery("DB", sql)` 执行固定查询，先发送成功标记，再用 `eio.appendDataSet` 指定列顺序。Script 3 读成功标记后才调用 `eio.readDataSet()`。用 `data.rowCount` 遍历行，`data.getData(列, 行)` 从零计数。变更列顺序时同步更新 `g5.receiveEvents`。
@@ -103,3 +111,15 @@ eio.appendByte(ok);
 手机适配实例见 main/page.xml 的 g5Items 和控件 onCreate。820px 及以下扩大导航和关闭按钮触控区域，表单字号 16px，弹窗以 90dvh 限高并允许内部滚动。Chrome 对首页副本在 320 至 1536px 共 11 种宽度验证了横向溢出、导航同排、活动切换和表单预览，均通过。未做真机测试。
 
 - 首页 divRoot.onControlLoad 只调用 `g5.initHome();`。入口保留 setTimeout 延迟初始化，先 prepareHomeControls，再由 initHomeDialog 返回控制弹窗的函数，传给 initContactForm 和 initEventCards，最后 initHomeNavigation。homeControl 和 bindHomeAction 提供原有的控件定位与交互绑定。已通过 Chrome 11 种宽度检查。
+
+### eServer HTTPS 短路径映射
+
+项目负责人确认，修改 `virtualUrl` 映射后必须重启对应实例的 `eServer.exe` 才能生效。普通页面文件的更新仍然即时生效。
+
+本机实际使用 `D:\core\www\eServerHttps\config.xml`。在 `root/domains/item` 中找到包含目标域名的节点，保留原有 defaultPage，另加一条映射。RUFI 的两个域名共用此节点。
+
+```xml
+<virtualUrl url="/admin" target="/rufiWebsite/admin" />
+```
+
+本次写入后运行中的 eServer 仍返回首页，经用户同意重启 HTTPS 实例后生效。该实例还承载其他网站。通过本机 TLS 检查两个域名的 /admin 和原始路径，均返回 ee.pageUrl="/rufiWebsite/admin"，根路径仍是 /rufiWebsite/main。检查页面标识可以区分真正的映射和同样返回 HTTP 200 的默认页。

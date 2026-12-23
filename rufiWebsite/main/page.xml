@@ -1,0 +1,1352 @@
+<page>
+  <controls count="85">
+    <control type="DivRoot" pathname="/divRoot">
+      <left>0</left>
+      <top>0</top>
+      <width>1200</width>
+      <height>2800</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate>g5.initPageStyles(sender);</onCreate>
+      <onControlLoad>g5.initHome();</onControlLoad>
+      <pageHead><![CDATA[<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">]]></pageHead>
+    </control>
+    <control type="Panel" pathname="/divRoot/header">
+      <left>0</left>
+      <top>0</top>
+      <width>1200</width>
+      <height>88</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.gap = width <= 820 ? "14px 0" : width <= 1050 ? "18px" : "";
+    sender.style.setProperty("font-size", width <= 420 ? "13px" : width <= 1050 ? "14px" : "", "important");
+    sender.style.flexWrap = width <= 820 ? "wrap" : "";
+    sender.style.justifyContent = width <= 820 ? "space-between" : "";
+    sender.style.paddingBlock = width <= 820 ? "14px" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);
+
+var wrap = document.createElement("style");
+wrap.textContent = "@media(max-width:820px){#" + sender.id + "::after{content:'';flex-basis:100%;margin-top:-14px}}";
+sender.appendChild(wrap);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/mark">
+      <left>25</left>
+      <top>19</top>
+      <width>50</width>
+      <height>50</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.background = 'url(' + g5.brandImageUrl() + ') center/contain no-repeat';
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.setProperty("width", width <= 360 ? "27px" : width <= 820 ? "34px" : "48px", "important");
+    sender.style.setProperty("height", width <= 360 ? "27px" : width <= 820 ? "34px" : "48px", "important");
+    sender.style.marginRight = width <= 820 ? "7px" : width <= 1050 ? "-10px" : "calc(12px - clamp(16px,2.8vw,48px))";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);
+]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/brand">
+      <left>80</left>
+      <top>14</top>
+      <width>240</width>
+      <height>60</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>22</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>RUFI State College</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.setProperty("font-size", width <= 360 ? "15px" : width <= 420 ? "17px" : "", "important");
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/navHome">
+      <left>485</left>
+      <top>20</top>
+      <width>132</width>
+      <height>48</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Home</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.borderBottom = "2px solid #df7445";]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/navEvents">
+      <left>625</left>
+      <top>20</top>
+      <width>132</width>
+      <height>48</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Events</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/navAbout">
+      <left>765</left>
+      <top>20</top>
+      <width>132</width>
+      <height>48</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>About us</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/navLocal">
+      <left>905</left>
+      <top>20</top>
+      <width>132</width>
+      <height>48</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Local ministry</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/header/contact">
+      <left>1045</left>
+      <top>20</top>
+      <width>132</width>
+      <height>48</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Contact us</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.padding = width <= 420 ? "9px 11px" : width <= 820 ? "10px 14px" : "";
+    sender.style.setProperty("font-size", width <= 420 ? "13px" : "", "important");
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero">
+      <left>0</left>
+      <top>88</top>
+      <width>1200</width>
+      <height>500</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <backgroundColor>FCF7EC</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridTemplateColumns = "46% 55%";
+sender.style.background = "#fcf6e9";
+sender.style.setProperty("overflow", "hidden", "important");
+sender.style.padding = "0 var(--edge)";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.display = width <= 820 ? "flex" : "grid";
+    sender.style.flexDirection = width <= 820 ? "column" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/art">
+      <left>540</left>
+      <top>0</top>
+      <width>660</width>
+      <height>500</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.backgroundRepeat = "no-repeat";
+sender.style.backgroundImage = 'url(' + g5.campusImageUrl() + ') ';
+sender.style.pointerEvents = "none";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.setProperty("position", width <= 820 ? "relative" : "absolute", "important");
+    sender.style.setProperty("inset", width <= 820 ? "auto" : "0 0 0 43%", "important");
+    sender.style.order = width <= 820 ? "2" : "";
+    sender.style.setProperty("height", width <= 820 ? "57vw" : "", "important");
+    sender.style.margin = width <= 820 ? "-1vw -6vw 0 0" : "";
+    sender.style.marginRight = width <= 420 ? "-4.5vw" : width <= 820 ? "-6vw" : "";
+    sender.style.backgroundSize = width <= 820 ? "contain" : "100% auto";
+    sender.style.backgroundPosition = width <= 820 ? "right bottom" : "left bottom";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);
+]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro">
+      <left>0</left>
+      <top>0</top>
+      <width>545</width>
+      <height>490</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridColumn = "1";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.padding = width <= 820 ? "40px 0 0" : "clamp(55px,5.5vw,88px) 0";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/label">
+      <left>32</left>
+      <top>36</top>
+      <width>500</width>
+      <height>30</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>13</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>INTERNATIONAL STUDENTS  /  PENN STATE</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.setProperty("font", "bold clamp(10px,.91vw,14px) Arial", "important");
+sender.style.setProperty("color", "#886038", "important");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.letterSpacing = width <= 360 ? "0" : width <= 420 ? ".6px" : width <= 820 ? "1px" : "1.8px";
+    sender.style.marginBottom = width <= 820 ? "19px" : "25px";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);
+
+var line = document.createElement("style");
+line.textContent = "#" + sender.id + "::before{content:'';display:inline-block;width:30px;height:2px;background:#d56a38;vertical-align:middle;margin-right:12px}";
+document.head.appendChild(line);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/headline">
+      <left>32</left>
+      <top>81</top>
+      <width>500</width>
+      <height>90</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>80</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>A place to</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/accent">
+      <left>32</left>
+      <top>167</top>
+      <width>500</width>
+      <height>95</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>80</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>belong.</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.setProperty("color", "#c3542d", "important");
+sender.style.setProperty("font-style", "italic", "important");]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/lead">
+      <left>32</left>
+      <top>277</top>
+      <width>500</width>
+      <height>95</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>19</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Meet friends, share a meal, and explore the Christian faith with students from around the world in State College.</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.maxWidth = "455px";
+sender.style.setProperty("font-size", "clamp(17px,1.4vw,21px)", "important");
+sender.style.setProperty("color", "#435852", "important");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.margin = width <= 820 ? "18px 0 21px" : "26px 0 30px";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/explore">
+      <left>32</left>
+      <top>389</top>
+      <width>190</width>
+      <height>54</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>17</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Explore events  →</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.setAttribute("role", "button");
+sender.tabIndex = 0;
+sender.style.display = "inline-block";
+sender.style.font = "inherit";
+sender.style.fontWeight = "bold";
+sender.style.setProperty("color", "white", "important");
+sender.style.backgroundColor = "#154b40";
+sender.style.borderRadius = "40px";
+sender.style.border = "0";
+sender.style.cursor = "pointer";
+sender.style.transition = "background-color .2s";
+
+function updateButtonSize() {
+    var width = window.innerWidth;
+    sender.style.padding = width <= 820 ? "13px 17px" :
+        width <= 1050 ? "13px 16px" : "13px 24px";
+    sender.style.fontSize = width <= 420 ? "14px" : "inherit";
+}
+updateButtonSize();
+window.addEventListener("resize", updateButtonSize);
+sender.addEventListener("mouseenter", function() {
+    sender.style.backgroundColor = "#236556";
+});
+sender.addEventListener("mouseleave", function() {
+    sender.style.backgroundColor = "#154b40";
+});
+sender.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        sender.click();
+    }
+});]]></onCreate>
+      <onClick>ee.getControl("events").scrollIntoView();</onClick>
+    </control>
+    <control type="Panel" pathname="/divRoot/hero/intro/more">
+      <left>255</left>
+      <top>389</top>
+      <width>190</width>
+      <height>54</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>17</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>About RUFI  ↗</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.display = "inline-block";
+sender.style.setProperty("font-weight", "bold", "important");
+sender.style.borderBottom = "1px solid";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.marginLeft = width <= 1050 ? "12px" : "20px";
+    sender.style.paddingTop = width <= 820 ? "10px" : "";
+    sender.style.setProperty("font-size", width <= 420 ? "14px" : "", "important");
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/events">
+      <left>0</left>
+      <top>588</top>
+      <width>1200</width>
+      <height>540</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/eventTitle">
+      <left>30</left>
+      <top>35</top>
+      <width>210</width>
+      <height>60</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>44</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Events</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridArea = "1/1";]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/upcoming">
+      <left>831</left>
+      <top>44</top>
+      <width>160</width>
+      <height>44</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Upcoming</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.marginRight = width <= 820 ? "0" : "143px";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/past">
+      <left>991</left>
+      <top>44</top>
+      <width>160</width>
+      <height>44</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Past events</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/note">
+      <left>33</left>
+      <top>98</top>
+      <width>360</width>
+      <height>28</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Example calendar · Sample events only</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridArea = "2/1/3/-1";
+sender.style.setProperty("font-size", "14px", "important");
+sender.style.opacity = ".78";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.order = width <= 820 ? "1" : "";
+    sender.style.marginTop = width <= 820 ? "0" : "-12px";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0">
+      <left>30</left>
+      <top>135</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/month0">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>DEC</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/day0">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>23</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/title0">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>International dinner</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/time0">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Wednesday · 6:00 PM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/place0">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Downtown State College</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event0/detail0">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Share dinner around a table with other international students and local hosts. Come on your own or bring a friend.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1">
+      <left>415</left>
+      <top>135</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/month1">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>DEC</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/day1">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>26</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/title1">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Winter walk</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/time1">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Saturday · 10:00 AM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/place1">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>The Arboretum at Penn State</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event1/detail1">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Meet outside the visitor center for a relaxed walk and conversation. Wear warm layers and comfortable shoes.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2">
+      <left>800</left>
+      <top>135</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/month2">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>DEC</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/day2">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>31</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/title2">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Coffee &amp; conversation</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/time2">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Thursday · 4:00 PM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/place2">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>HUB-Robeson Center</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event2/detail2">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Bring a question about life or faith, or just listen over a cup of coffee. No previous Bible study experience is needed.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3">
+      <left>30</left>
+      <top>325</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/month3">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>AUG</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/day3">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>28</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/title3">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Welcome picnic</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/time3">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Friday · 5:00 PM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/place3">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Campus lawn</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event3/detail3">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Students and volunteers shared a picnic and exchanged tips for getting settled in State College.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4">
+      <left>415</left>
+      <top>325</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/month4">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>OCT</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/day4">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>10</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/title4">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Autumn hike</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/time4">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Saturday · 9:00 AM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/place4">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Mount Nittany</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event4/detail4">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Students explored local trails together as the leaves changed color.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5">
+      <left>800</left>
+      <top>325</top>
+      <width>365</width>
+      <height>180</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/month5">
+      <left>12</left>
+      <top>15</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>NOV</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/day5">
+      <left>12</left>
+      <top>42</top>
+      <width>75</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>26</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/title5">
+      <left>94</left>
+      <top>12</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>20</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Thanksgiving meal</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/time5">
+      <left>94</left>
+      <top>54</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>15</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Thursday · 3:00 PM</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/place5">
+      <left>94</left>
+      <top>88</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>14</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>State College</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/events/event5/detail5">
+      <left>94</left>
+      <top>122</top>
+      <width>260</width>
+      <height>35</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>12</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Local families welcomed international students to share Thanksgiving dinner.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/about">
+      <left>0</left>
+      <top>1128</top>
+      <width>1200</width>
+      <height>300</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <backgroundColor>154B40</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+    </control>
+    <control type="Panel" pathname="/divRoot/about/aboutTitle">
+      <left>35</left>
+      <top>40</top>
+      <width>450</width>
+      <height>80</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>48</fontSize>
+      <fontColor>FFFFFF</fontColor>
+      <text>About RUFI</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/about/aboutText">
+      <left>520</left>
+      <top>30</top>
+      <width>620</width>
+      <height>210</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>21</fontSize>
+      <fontColor>FFFFFF</fontColor>
+      <text>RUFI State College is the local ministry of RUF International at Penn State. We welcome international students of every culture and faith background, including those who follow no religion.</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridColumn = "2/4";
+sender.style.setProperty("font-size", "21px", "important");]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/local">
+      <left>0</left>
+      <top>1428</top>
+      <width>1200</width>
+      <height>390</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/localTitle">
+      <left>30</left>
+      <top>24</top>
+      <width>480</width>
+      <height>70</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>42</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Local ministry</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.gridColumn = "1/-1";
+sender.style.marginBottom = "20px";]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/theme0">
+      <left>35</left>
+      <top>120</top>
+      <width>350</width>
+      <height>58</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>28</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Welcome</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/copy0">
+      <left>35</left>
+      <top>185</top>
+      <width>350</width>
+      <height>145</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>18</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Get to know local families and other students over shared meals, campus gatherings, and trips around town.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/theme1">
+      <left>420</left>
+      <top>120</top>
+      <width>350</width>
+      <height>58</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>28</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Explore</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/copy1">
+      <left>420</left>
+      <top>185</top>
+      <width>350</width>
+      <height>145</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>18</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Read the Bible with friends and ask honest questions about Jesus and the Christian faith.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/theme2">
+      <left>805</left>
+      <top>120</top>
+      <width>350</width>
+      <height>58</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>28</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Equip</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/local/copy2">
+      <left>805</left>
+      <top>185</top>
+      <width>350</width>
+      <height>145</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>18</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Grow in faith and learn to serve your neighbors alongside local churches and volunteers.</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/footer">
+      <left>0</left>
+      <top>1818</top>
+      <width>1200</width>
+      <height>150</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <backgroundColor>154B40</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.flexWrap = width <= 820 ? "wrap" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/footer/signature">
+      <left>30</left>
+      <top>30</top>
+      <width>300</width>
+      <height>60</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>22</fontSize>
+      <fontColor>FFFFFF</fontColor>
+      <text>RUFI State College</text>
+    </control>
+    <control type="Panel" pathname="/divRoot/footer/write">
+      <left>890</left>
+      <top>30</top>
+      <width>260</width>
+      <height>60</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>18</fontSize>
+      <fontColor>FFFFFF</fontColor>
+      <text>Contact us  ↗</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.border = "1px solid #fff8";]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog">
+      <left>320</left>
+      <top>1968</top>
+      <width>560</width>
+      <height>780</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.setProperty("position", "fixed", "important");
+sender.style.setProperty("inset", "50% auto auto 50%", "important");
+sender.style.transform = "translate(-50%,-50%)";
+sender.style.setProperty("width", "min(92vw,530px)", "important");
+sender.style.setProperty("overflow", "auto", "important");
+sender.style.background = "#fffdf8";
+sender.style.borderRadius = "20px";
+sender.style.boxShadow = "0 0 0 120vw #07291fcc";
+sender.style.zIndex = "1000";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.maxHeight = width <= 820 ? "90dvh" : "92dvh";
+    sender.style.padding = width <= 820 ? "32px 24px" : "38px";
+    sender.style.overscrollBehavior = width <= 820 ? "contain" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog/close">
+      <left>485</left>
+      <top>15</top>
+      <width>50</width>
+      <height>50</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>30</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>×</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.setProperty("position", "absolute", "important");
+sender.style.setProperty("font-size", "30px", "important");
+sender.style.zIndex = "2";
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.setProperty("inset", width <= 820 ? "4px 6px auto auto" : "8px 20px auto auto", "important");
+    sender.style.display = width <= 820 ? "grid" : "";
+    sender.style.placeItems = width <= 820 ? "center" : "";
+    sender.style.minWidth = width <= 820 ? "44px" : "";
+    sender.style.minHeight = width <= 820 ? "44px" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog/formTitle">
+      <left>20</left>
+      <top>25</top>
+      <width>390</width>
+      <height>64</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>36</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Contact us</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+
+function updateLayout() {
+    var width = window.innerWidth;
+    sender.style.setProperty("font-size", width <= 820 ? "32px" : "38px", "important");
+    sender.style.paddingRight = width <= 820 ? "22px" : "";
+}
+updateLayout();
+window.addEventListener("resize", updateLayout);]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog/hint">
+      <left>20</left>
+      <top>96</top>
+      <width>520</width>
+      <height>70</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <text>Preview only. Your message stays in this tab. Email delivery is not connected.</text>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.margin = "17px 0";
+sender.style.setProperty("color", "#965023", "important");
+sender.style.setProperty("font-size", "15px", "important");]]></onCreate>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog/draft">
+      <left>0</left>
+      <top>175</top>
+      <width>550</width>
+      <height>320</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+    </control>
+    <control type="Panel" pathname="/divRoot/dialog/info">
+      <left>0</left>
+      <top>500</top>
+      <width>550</width>
+      <height>260</height>
+      <fontFamily>Arial</fontFamily>
+      <fontSize>16</fontSize>
+      <fontColor>154B40</fontColor>
+      <onCreate><![CDATA[sender.setAttribute("data-local-style", "");
+sender.removeAttribute("style");
+sender.style.overflowWrap = "anywhere";
+sender.style.setProperty("white-space", "pre-line", "important");]]></onCreate>
+    </control>
+  </controls>
+  <taskSet count="0" />
+  <gridLines count="0" />
+  <g5Items count="16">
+    <item name="initPageStyles" type="20">
+      <varValue />
+      <functionParam>sender</functionParam>
+      <functionCode><![CDATA[var id = sender.id + "_sharedStyles";
+var sheet = document.getElementById(id);
+if (!sheet) {
+    sheet = document.createElement("style");
+    sheet.id = id;
+    document.head.appendChild(sheet);
+}
+sheet.textContent = [
+    g5.baseStyles(),
+    g5.navigationStyles(),
+    g5.sectionStyles(),
+    g5.eventStyles(),
+    g5.formStyles()
+].join("\n");]]></functionCode>
+    </item>
+    <item name="baseStyles" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return [
+    "*{box-sizing:border-box}",
+    "html,body,#divRoot{margin:0!important;height:auto!important;overflow:visible!important;position:relative!important;background:#fffdf8;scroll-behavior:smooth}",
+    "#ee_divRoot,#ee_divRoot div{position:relative!important;inset:auto!important;height:auto!important;width:auto!important;overflow:visible!important;white-space:normal!important;font:inherit;color:inherit;background:none}",
+    "#ee_divRoot{--ink:#154b40;--fire:#bc4f27;color:var(--ink)!important;font:17px/1.55 Arial,sans-serif!important;--edge:max(6vw, (100vw - 1230px)/2)}",
+    "#ee_divRoot div{line-height:inherit;text-align:left}",
+    "#ee_divRoot [hidden]{display:none!important}",
+    "@media(max-width:1050px){",
+    "    #ee_divRoot{--edge:4vw;font-size:16px!important}",
+    "}",
+    "@media(max-width:820px){",
+    "    #ee_divRoot{--edge:6vw}",
+    "}",
+    "@media(max-width:420px){",
+    "    #ee_divRoot{--edge:4.5vw}",
+    "}"
+].join("\n");]]></functionCode>
+    </item>
+    <item name="navigationStyles" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return [
+    "#ee_divRoot [role=button],button{cursor:pointer;transition:color .2s,background-color .2s}",
+    "#ee_divRoot [role=button]:hover{color:var(--fire)!important}",
+    "#ee_header,#ee_footer{display:flex;align-items:center;gap:clamp(16px,2.8vw,48px);padding:20px var(--edge);font-size:16px!important;font-weight:600!important}",
+    "#ee_divRoot :is(#ee_brand,#ee_signature){font:bold 25px Georgia!important;letter-spacing:-1px;margin-right:auto}",
+    "#ee_divRoot :is(#ee_contact,#ee_write),button{padding:13px 24px;background:var(--ink);color:white!important;border-radius:40px;font-weight:bold;border:0}",
+    "#ee_divRoot :is(#ee_contact,#ee_write):hover,button:hover{background:#236556;color:white!important}",
+    "@media(max-width:820px){",
+    "    #ee_divRoot :is(#ee_brand,#ee_signature){font-size:20px!important}",
+    "    #ee_navHome,#ee_navEvents,#ee_navAbout,#ee_navLocal{order:1;display:flex;align-items:center;min-height:44px}",
+    "    #ee_contact,#ee_more,#ee_upcoming,#ee_past{min-height:44px}",
+    "}"
+].join("\n");]]></functionCode>
+    </item>
+    <item name="sectionStyles" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return [
+    "#ee_divRoot :is(#ee_headline,#ee_accent){font:normal clamp(65px,7.6vw,112px)/.94 Georgia!important;letter-spacing:-.055em}",
+    "#ee_events,#ee_local,#ee_about{padding:60px var(--edge) 78px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}",
+    "#ee_divRoot :is(#ee_eventTitle,#ee_localTitle,#ee_aboutTitle,#ee_formTitle){font:normal clamp(40px,4vw,62px)/1.1 Georgia!important;letter-spacing:-.04em}",
+    "#ee_divRoot :is(#ee_about,#ee_footer){background:#154b40;color:#fff9eb!important}",
+    "#ee_divRoot [id^=ee_theme]{font:32px Georgia;color:#b34825;border-top:1px solid #c9d4c9;padding-top:21px;grid-row:2}",
+    "@media(max-width:820px){",
+    "    #ee_divRoot :is(#ee_headline,#ee_accent){font-size:clamp(58px,15vw,84px)!important}",
+    "    #ee_events,#ee_local,#ee_about{display:flex;flex-wrap:wrap;gap:14px;padding-block:40px}",
+    "    #ee_divRoot [id^=ee_theme]{margin-top:12px}",
+    "}",
+    "@media(max-width:360px){",
+    "    #ee_divRoot #ee_headline,#ee_divRoot #ee_accent{font-size:52px!important}",
+    "}"
+].join("\n");]]></functionCode>
+    </item>
+    <item name="eventStyles" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return [
+    "#ee_upcoming,#ee_past{grid-area:1/2/2/4;justify-self:end;align-self:center;border:1px solid #ccd8cc;border-radius:28px;padding:9px 19px;font-size:15px!important;font-weight:bold!important}",
+    "#ee_divRoot div[aria-pressed=true]{background:#deedde;border-color:#9bbcaa}",
+    "#ee_divRoot .card{display:grid;grid-template-columns:68px 1fr;gap:4px 18px;border:1px solid #e0e3d8;border-radius:18px;padding:25px 20px;background:white;align-content:start}",
+    "#ee_divRoot .card:hover{box-shadow:0 7px 24px #164a3912}",
+    "#ee_divRoot .card div{grid-column:2;font-size:15px;color:#53645c}",
+    "#ee_divRoot .card div:nth-child(-n+2){grid-column:1;grid-row:1/4;text-align:center;font:bold 13px Arial;color:#a24421;padding:12px 0 0;border-radius:12px;background:#feebd8;align-self:start;height:75px!important}",
+    "#ee_divRoot .card div:nth-child(2){background:none;font:32px Georgia;padding-top:29px}",
+    "#ee_divRoot .card:nth-child(3n) div:first-child{background:#e2efde}",
+    "#ee_divRoot .card:nth-child(3n+1) div:first-child{background:#fff1c5}",
+    "#ee_divRoot .card div:nth-child(3){font:bold 23px/1.2 Georgia;color:var(--ink);letter-spacing:-.6px;margin:3px 0 8px}",
+    ".card:after{content:'View details  ↗';grid-column:2;margin-top:15px;font-weight:bold;font-size:15px}",
+    "@media(max-width:1050px){",
+    "    #ee_divRoot .card{grid-template-columns:54px 1fr;padding:16px;gap:5px 11px}",
+    "    #ee_divRoot .card div:nth-child(3){font-size:19px}",
+    "}",
+    "@media(max-width:820px){",
+    "    #ee_eventTitle,#ee_note,#ee_divRoot .card,#ee_local>div{flex-basis:100%}",
+    "    .card{order:2}",
+    "}"
+].join("\n");]]></functionCode>
+    </item>
+    <item name="formStyles" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return [
+    "input,textarea,select{display:block;width:100%;padding:10px;border:1px solid #bbccc5;border-radius:8px;font:inherit;margin:4px 0 12px}",
+    "input[type=checkbox]{display:inline;width:auto}",
+    "@media(max-width:820px){",
+    "    form input,form select,form textarea{font-size:16px;min-width:0}",
+    "    form input[type=checkbox]{width:20px;height:20px;vertical-align:middle}",
+    "}",
+    "label,button{font:15px Arial}"
+].join("\n");]]></functionCode>
+    </item>
+    <item name="brandImageUrl" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2060%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%2229%22%20fill%3D%22%23154b40%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%23ffbc58%22%2F%3E%3Cpath%20fill%3D%22%23fff9eb%22%20d%3D%22M5%2032Q20%2029%2030%2040Q43%2029%2055%2032L30%2051Z%22%2F%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M8%2035L30%2046L52%2035L30%2049Z%22%2F%3E%3C%2Fsvg%3E";]]></functionCode>
+    </item>
+    <item name="campusImageUrl" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[return "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20540%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22scene%22%3E%3Cpath%20d%3D%22M0%20540Q45%2085%20360%2042Q650%20-60%20800%20155V540Z%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url%28%23scene%29%22%3E%3Ccircle%20cx%3D%22505%22%20cy%3D%22223%22%20r%3D%22202%22%20fill%3D%22%23f8eabc%22%2F%3E%3Ccircle%20cx%3D%22620%22%20cy%3D%22140%22%20r%3D%2260%22%20fill%3D%22%23f7ad51%22%2F%3E%3Cg%20transform%3D%22translate%28175%20154%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M0%200q10%20-14%2026%20-10q16%20-33%2045%20-6q21%20-3%2028%2016Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28565%2064%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M0%200q10%20-14%2026%20-10q16%20-33%2045%20-6q21%20-3%2028%2016Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28353%20115%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M0%200q10%20-14%2026%20-10q16%20-33%2045%20-6q21%20-3%2028%2016Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28302%20100%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M0%200Q9%20-2%2016%206Q25%20-3%2034%200Q22%202%2016%2011Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28255%20118%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M0%200Q9%20-2%2016%206Q25%20-3%2034%200Q22%202%2016%2011Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28325%2076%29%20scale%281%29%22%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M0%200Q9%20-2%2016%206Q25%20-3%2034%200Q22%202%2016%2011Z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23a6c8b6%22%20d%3D%22M62%20344L226%20209L262%20223L376%20147L569%20260L692%20174L850%20253V480H62Z%22%2F%3E%3Cpath%20fill%3D%22%23679c8b%22%20d%3D%22M0%20404L134%20292L221%20317L336%20235L460%20310L631%20220L830%20304V480H0Z%22%2F%3E%3Cg%20transform%3D%22translate%2890%20395%29%20scale%280.6086941015667342%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28133%20395%29%20scale%280.5384316290556017%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28176%20395%29%20scale%280.48064492016754806%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23467e66%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28219%20395%29%20scale%280.6232086894503596%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28262%20395%29%20scale%280.5965783423222389%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28305%20395%29%20scale%280.47120561019624496%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28348%20395%29%20scale%280.7671927017967%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28391%20395%29%20scale%280.8511874469709515%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28434%20395%29%20scale%280.5126959364084127%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23467e66%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28477%20395%29%20scale%280.9813170098810933%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28520%20395%29%20scale%280.6367372227022385%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28563%20395%29%20scale%280.7820261182743684%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28606%20395%29%20scale%280.9582013538450871%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28649%20395%29%20scale%280.6308496942223389%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23467e66%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28692%20395%29%20scale%280.7204584526577411%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%238caa64%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%238caa64%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28735%20395%29%20scale%280.5254102428450451%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23467e66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23467e66%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28778%20395%29%20scale%280.6869070110029982%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28821%20395%29%20scale%280.5102384369694171%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23f2ad47%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23f2ad47%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28278%20279%29%20scale%280.97%29%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22310%22%20height%3D%22115%22%20fill%3D%22%23ce6845%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22104%22%20width%3D%22310%22%20height%3D%2212%22%20fill%3D%22%23a64a34%22%2F%3E%3Cpath%20fill%3D%22%23214d4b%22%20d%3D%22M-8%200L18%20-30H295L320%200Z%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2231%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2231%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2231%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2254%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2273%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2273%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2273%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2275%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2294%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2294%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%2294%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22115%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22117%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22115%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22117%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22115%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22117%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22157%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22159%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22157%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22159%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22157%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22159%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22178%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22178%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22178%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22199%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22201%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22199%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22201%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22199%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22201%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22222%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22241%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22243%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22241%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22243%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22241%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22243%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22264%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22264%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22262%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22264%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22283%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22285%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22283%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22285%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22283%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22285%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%2211%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%2213%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%2245%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%2247%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22304%22%20y%3D%2278%22%20width%3D%2210%22%20height%3D%2219%22%20fill%3D%22%23ffdcad%22%2F%3E%3Crect%20x%3D%22306%22%20y%3D%2280%22%20width%3D%226%22%20height%3D%2217%22%20fill%3D%22%23214d4b%22%2F%3E%3Crect%20x%3D%22122%22%20y%3D%22-105%22%20width%3D%2266%22%20height%3D%2283%22%20fill%3D%22%23f8d6a2%22%2F%3E%3Crect%20x%3D%22128%22%20y%3D%22-164%22%20width%3D%2254%22%20height%3D%2258%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%22-164%22%20width%3D%2213%22%20height%3D%2258%22%20fill%3D%22%23e4b780%22%2F%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M120%20-164L143%20-192L155%20-238L166%20-192L190%20-164Z%22%2F%3E%3Ccircle%20cx%3D%22155%22%20cy%3D%22-233%22%20r%3D%224%22%20fill%3D%22%23da853c%22%2F%3E%3Crect%20x%3D%22134%22%20y%3D%22-154%22%20width%3D%227%22%20height%3D%2238%22%20fill%3D%22%23154b40%22%2F%3E%3Crect%20x%3D%22146%22%20y%3D%22-154%22%20width%3D%227%22%20height%3D%2238%22%20fill%3D%22%23154b40%22%2F%3E%3Crect%20x%3D%22158%22%20y%3D%22-154%22%20width%3D%227%22%20height%3D%2238%22%20fill%3D%22%23154b40%22%2F%3E%3Crect%20x%3D%22116%22%20y%3D%22-106%22%20width%3D%2278%22%20height%3D%227%22%20fill%3D%22%23154b40%22%2F%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%22-69%22%20r%3D%2224%22%20fill%3D%22%23154b40%22%2F%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%22-69%22%20r%3D%2220%22%20fill%3D%22%23fff9eb%22%2F%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M152%20-84H155V-70L168%20-63L166%20-61L152%20-68Z%22%2F%3E%3Crect%20x%3D%2286%22%20y%3D%228%22%20width%3D%22138%22%20height%3D%22104%22%20fill%3D%22%23703f31%22%2F%3E%3Cpath%20fill%3D%22%23fff9eb%22%20d%3D%22M66%2012L155%20-35L244%2012Z%22%2F%3E%3Cpath%20fill%3D%22%23e0ae73%22%20d%3D%22M88%206L155%20-26L222%206Z%22%2F%3E%3Crect%20x%3D%2277%22%20y%3D%2212%22%20width%3D%22156%22%20height%3D%2210%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%2284%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%2282%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%22111%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22109%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%22109%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%22136%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22163%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%22163%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%22192%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%22219%22%20y%3D%2222%22%20width%3D%2212%22%20height%3D%2286%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%22217%22%20y%3D%2221%22%20width%3D%2216%22%20height%3D%226%22%20fill%3D%22%23eec996%22%2F%3E%3Crect%20x%3D%22217%22%20y%3D%22103%22%20width%3D%2216%22%20height%3D%225%22%20fill%3D%22%23f0cf9d%22%2F%3E%3Crect%20x%3D%2276%22%20y%3D%22108%22%20width%3D%22158%22%20height%3D%226%22%20fill%3D%22%23fff9eb%22%2F%3E%3Crect%20x%3D%2271%22%20y%3D%22114%22%20width%3D%22168%22%20height%3D%226%22%20fill%3D%22%23dcae83%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%22120%22%20width%3D%22178%22%20height%3D%226%22%20fill%3D%22%23fff9eb%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23a6b963%22%20d%3D%22M0%20433Q402%20347%20830%20420V540H0Z%22%2F%3E%3Cpath%20fill%3D%22%23ffe1a6%22%20d%3D%22M450%20401C609%20440%20222%20441%20342%20540H555C250%20452%20692%20436%20482%20401Z%22%2F%3E%3Cg%20transform%3D%22translate%28235%20419%29%20scale%281.35%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23ea8045%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23ea8045%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23ea8045%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23ea8045%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28645%20420%29%20scale%281.43%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23e9a333%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23e9a333%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23e9a333%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23e9a333%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28745%20457%29%20scale%282.4%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%2328715a%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%2328715a%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%2328715a%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%2328715a%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28114%20476%29%20scale%281.1%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-94%22%20r%3D%2240%22%20fill%3D%22%23548455%22%2F%3E%3Ccircle%20cx%3D%22-20%22%20cy%3D%22-64%22%20r%3D%2234%22%20fill%3D%22%23548455%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-66%22%20r%3D%2238%22%20fill%3D%22%23548455%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-131%22%20r%3D%2225%22%20fill%3D%22%23548455%22%2F%3E%3Cpath%20fill%3D%22%23204941%22%20d%3D%22M-4%200L-2%20-63L-21%20-87L-1%20-71L1%20-129L3%20-84L26%20-103L3%20-77L5%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28390%20445%29%20scale%280.52%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-99%22%20r%3D%2212%22%20fill%3D%22%23663925%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-106%22%20r%3D%2212%22%20fill%3D%22%23173f39%22%2F%3E%3Cpath%20fill%3D%22%23163d3d%22%20d%3D%22M-15%20-55H16L12%200H4L0%20-39L-9%20-3L-17%20-3Z%22%2F%3E%3Cpath%20fill%3D%22%23ce5437%22%20d%3D%22M-27%20-45L-17%20-86Q0%20-94%2016%20-86L29%20-46L21%20-44L14%20-65L18%20-40H-19L-15%20-68L-21%20-43Z%22%2F%3E%3Crect%20x%3D%22-11%22%20y%3D%22-80%22%20width%3D%2222%22%20height%3D%2230%22%20fill%3D%22%2335665d%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28415%20441%29%20scale%280.54%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-99%22%20r%3D%2212%22%20fill%3D%22%23663925%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-106%22%20r%3D%2212%22%20fill%3D%22%23173f39%22%2F%3E%3Cpath%20fill%3D%22%23163d3d%22%20d%3D%22M-15%20-55H16L12%200H4L0%20-39L-9%20-3L-17%20-3Z%22%2F%3E%3Cpath%20fill%3D%22%23154b40%22%20d%3D%22M-27%20-45L-17%20-86Q0%20-94%2016%20-86L29%20-46L21%20-44L14%20-65L18%20-40H-19L-15%20-68L-21%20-43Z%22%2F%3E%3Crect%20x%3D%22-11%22%20y%3D%22-80%22%20width%3D%2222%22%20height%3D%2230%22%20fill%3D%22%2335665d%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28555%20499%29%20scale%280.78%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-99%22%20r%3D%2212%22%20fill%3D%22%23663925%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-106%22%20r%3D%2212%22%20fill%3D%22%23173f39%22%2F%3E%3Cpath%20fill%3D%22%23163d3d%22%20d%3D%22M-15%20-55H16L12%200H4L0%20-39L-9%20-3L-17%20-3Z%22%2F%3E%3Cpath%20fill%3D%22%23f9c14c%22%20d%3D%22M-27%20-45L-17%20-86Q0%20-94%2016%20-86L29%20-46L21%20-44L14%20-65L18%20-40H-19L-15%20-68L-21%20-43Z%22%2F%3E%3Crect%20x%3D%22-11%22%20y%3D%22-80%22%20width%3D%2222%22%20height%3D%2230%22%20fill%3D%22%2335665d%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28596%20501%29%20scale%280.86%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-99%22%20r%3D%2212%22%20fill%3D%22%23663925%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-106%22%20r%3D%2212%22%20fill%3D%22%23173f39%22%2F%3E%3Cpath%20fill%3D%22%23163d3d%22%20d%3D%22M-15%20-55H16L12%200H4L0%20-39L-9%20-3L-17%20-3Z%22%2F%3E%3Cpath%20fill%3D%22%23cf583b%22%20d%3D%22M-27%20-45L-17%20-86Q0%20-94%2016%20-86L29%20-46L21%20-44L14%20-65L18%20-40H-19L-15%20-68L-21%20-43Z%22%2F%3E%3Crect%20x%3D%22-11%22%20y%3D%22-80%22%20width%3D%2222%22%20height%3D%2230%22%20fill%3D%22%2335665d%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28640%20505%29%20scale%280.76%29%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-99%22%20r%3D%2212%22%20fill%3D%22%23663925%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-106%22%20r%3D%2212%22%20fill%3D%22%23173f39%22%2F%3E%3Cpath%20fill%3D%22%23163d3d%22%20d%3D%22M-15%20-55H16L12%200H4L0%20-39L-9%20-3L-17%20-3Z%22%2F%3E%3Cpath%20fill%3D%22%23fbe9c5%22%20d%3D%22M-27%20-45L-17%20-86Q0%20-94%2016%20-86L29%20-46L21%20-44L14%20-65L18%20-40H-19L-15%20-68L-21%20-43Z%22%2F%3E%3Crect%20x%3D%22-11%22%20y%3D%22-80%22%20width%3D%2222%22%20height%3D%2230%22%20fill%3D%22%2335665d%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22535%22%20r%3D%2269%22%20fill%3D%22%23164b40%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%22535%22%20r%3D%2245%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22535%22%20r%3D%2240%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22535%22%20r%3D%2238%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22535%22%20r%3D%2248%22%20fill%3D%22%23164b40%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%22535%22%20r%3D%2265%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22535%22%20r%3D%2264%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22175%22%20cy%3D%22535%22%20r%3D%2271%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22535%22%20r%3D%2263%22%20fill%3D%22%23164b40%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22535%22%20r%3D%2246%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22535%22%20r%3D%2242%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22275%22%20cy%3D%22535%22%20r%3D%2256%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22692%22%20cy%3D%22535%22%20r%3D%2258%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22714%22%20cy%3D%22535%22%20r%3D%2267%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22736%22%20cy%3D%22535%22%20r%3D%2248%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22758%22%20cy%3D%22535%22%20r%3D%2245%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22780%22%20cy%3D%22535%22%20r%3D%2269%22%20fill%3D%22%2321624b%22%2F%3E%3Ccircle%20cx%3D%22802%22%20cy%3D%22535%22%20r%3D%2268%22%20fill%3D%22%23397d55%22%2F%3E%3Ccircle%20cx%3D%22824%22%20cy%3D%22535%22%20r%3D%2240%22%20fill%3D%22%23397d55%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E";]]></functionCode>
+    </item>
+    <item name="initHome" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[// Wait for all page controls to finish creating.
+setTimeout(function() {
+    g5.prepareHomeControls();
+    var showDialog = g5.initHomeDialog();
+    g5.initContactForm(showDialog);
+    g5.initEventCards(showDialog);
+    g5.initHomeNavigation();
+}, 0);]]></functionCode>
+    </item>
+    <item name="homeControl" type="20">
+      <varValue />
+      <functionParam>name</functionParam>
+      <functionCode><![CDATA[return document.getElementById("ee_" + name);]]></functionCode>
+    </item>
+    <item name="bindHomeAction" type="20">
+      <varValue />
+      <functionParam>name, callback</functionParam>
+      <functionCode><![CDATA[var control = g5.homeControl(name);
+control.tabIndex = 0;
+control.setAttribute("role", "button");
+control.onclick = callback;
+control.onkeydown = function(event) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        control.click();
+    }
+};]]></functionCode>
+    </item>
+    <item name="prepareHomeControls" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[document.title='RUFI State College | Home';
+document.documentElement.lang='en';
+ee.autoResize=false;
+document.querySelectorAll('#ee_divRoot div:not([data-local-style])').forEach(function(e){e.removeAttribute('style')});
+['brand', 'navHome', 'navEvents', 'navAbout', 'navLocal', 'contact', 'label', 'headline', 'accent', 'lead', 'explore', 'more', 'eventTitle', 'upcoming', 'past', 'note',
+ 'month0', 'day0', 'title0', 'time0', 'place0', 'detail0',
+ 'month1', 'day1', 'title1', 'time1', 'place1', 'detail1',
+ 'month2', 'day2', 'title2', 'time2', 'place2', 'detail2',
+ 'month3', 'day3', 'title3', 'time3', 'place3', 'detail3',
+ 'month4', 'day4', 'title4', 'time4', 'place4', 'detail4',
+ 'month5', 'day5', 'title5', 'time5', 'place5', 'detail5',
+ 'aboutTitle', 'aboutText', 'localTitle', 'theme0', 'copy0', 'theme1', 'copy1', 'theme2', 'copy2', 'signature', 'write', 'close', 'formTitle', 'hint'].forEach(function(n){var e=g5.homeControl(n);e.textContent=e.textContent.trim()});]]></functionCode>
+    </item>
+    <item name="initHomeDialog" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[var dlg=g5.homeControl('dialog'),previous;
+dlg.hidden=true;dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','ee_formTitle');
+function show(showing){
+ dlg.hidden=!showing;
+ ['header','hero','events','local','about','footer'].forEach(function(n){g5.homeControl(n).inert=showing});
+ if(showing){previous=document.activeElement;g5.homeControl('close').focus()}else if(previous){previous.focus()}
+}
+g5.bindHomeAction('close',function(){show(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!dlg.hidden)show(false)});
+return show;]]></functionCode>
+    </item>
+    <item name="initContactForm" type="20">
+      <varValue />
+      <functionParam>show</functionParam>
+      <functionCode><![CDATA[var title=g5.homeControl('formTitle').textContent,hint=g5.homeControl('hint').textContent;
+function openContact(){
+ g5.homeControl('formTitle').textContent=title;g5.homeControl('hint').textContent=hint;
+ g5.homeControl('info').textContent='';g5.homeControl('info').hidden=true;g5.homeControl('draft').hidden=false;show(true)
+}
+['contact','write'].forEach(function(n){g5.bindHomeAction(n,openContact)});
+var f=document.createElement('form');g5.homeControl('draft').appendChild(f);
+['Name','Email','Phone (optional)','Topic','Message','I would like a reply'].forEach(function(label,i){
+ var l=document.createElement('label'),field=document.createElement(i===4?'textarea':i===3?'select':'input');
+ if(i===3)['General question','Events','Local ministry'].forEach(function(t){field.add(new Option(t,t))});
+ if(i===1)field.type='email';if(i===5)field.type='checkbox';
+ field.required=[0,1,4].includes(i);l.textContent=label+' ';l.appendChild(field);f.appendChild(l)
+});
+var btn=document.createElement('button');btn.textContent='Preview message';f.appendChild(btn);
+f.onsubmit=function(ev){ev.preventDefault();var v=f.elements;g5.homeControl('info').textContent=[v[3].value,v[0].value,v[1].value,v[2].value,v[4].value,v[5].checked?'Reply requested':'No reply requested'].join('\n');g5.homeControl('info').hidden=false;g5.homeControl('info').scrollIntoView({block:'nearest'})};]]></functionCode>
+    </item>
+    <item name="initEventCards" type="20">
+      <varValue />
+      <functionParam>show</functionParam>
+      <functionCode><![CDATA[function tab(past){
+ ['upcoming','past'].forEach(function(n,i){g5.homeControl(n).setAttribute('aria-pressed',String(Boolean(i)===past))});
+ for(var i=0;i<6;i++)g5.homeControl('event'+i).hidden=(i>=3)!==past
+}
+g5.bindHomeAction('upcoming',function(){tab(false)});g5.bindHomeAction('past',function(){tab(true)});tab(false);
+for(let i=0;i<6;i++){
+ var n='event'+i;g5.homeControl(n).classList.add('card');g5.homeControl('detail'+i).hidden=true;
+ g5.bindHomeAction(n,function(){
+ var get=function(k){return g5.homeControl(k+i).textContent};
+ g5.homeControl('formTitle').textContent=get('title');g5.homeControl('hint').textContent='Sample event · Registration unavailable';
+ g5.homeControl('draft').hidden=true;var info=g5.homeControl('info');info.hidden=false;
+ info.textContent=get('month')+' '+get('day')+', 2026 · '+get('time')+'\n'+get('place')+'\n\n'+get('detail')+'\n\n';
+ var a=document.createElement('a');a.style.color='inherit';a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(get('place')+', State College, PA');a.target='_blank';a.rel='noopener';a.textContent='View map ↗';info.appendChild(a);show(true)
+ })
+}]]></functionCode>
+    </item>
+    <item name="initHomeNavigation" type="20">
+      <varValue />
+      <functionParam></functionParam>
+      <functionCode><![CDATA[Object.entries({navHome:'header',brand:'header',navAbout:'about',more:'about',navLocal:'local',navEvents:'events'}).forEach(function(pair){g5.bindHomeAction(pair[0],function(){g5.homeControl(pair[1]).scrollIntoView()})});]]></functionCode>
+    </item>
+  </g5Items>
+</page>

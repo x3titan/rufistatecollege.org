@@ -1,0 +1,97 @@
+# ePage 学习记录
+
+`ePageAI/` 用于保存和更新 Codex 对 ePage 的学习记忆，包括工具用法、开发经验、问题排查和验证结果。当前网站的项目文档放在仓库根目录的 `doc/`。
+
+## 学习索引
+
+### ePage 原生 g5 页面函数
+
+在 login/page.xml 中，控件通过 `g5.initButtonV3(sender, ...)` 调用页面函数。`g5Items` 下的 `item` 以 name 命名，type="10" 为变量，使用 varValue，type="20" 为函数，使用 functionParam（逗号分隔的形参）和 functionCode（函数体）。增删项目时同步更新 count。
+
+首页 divRoot.onCreate 只调用 `g5.initPageStyles(sender);`。它复用同一个 style 元素，组合 baseStyles、navigationStyles、sectionStyles、eventStyles 和 formStyles 的返回值。brandImageUrl 与 campusImageUrl 分别保存图标和插画数据。pageHead 仅放元数据。eServer 输出已在 Chrome 页面副本验证，11 种视口宽度下的交互检查通过，未打开 Studio。
+
+### 单个控件的样式归属
+
+首页 24 个控件的独用样式已从 `pageHead` 迁到各自的 `onCreate`。静态属性参考 `navHome`，响应式属性参考 `intro`，在创建和窗口大小变化时执行局部函数 `updateLayout()`。覆盖全局重要规则时用 `sender.style.setProperty("属性", "值", "important")`。设置单侧间距后再写 `margin` 简写会覆盖单侧设置，参考 `upcoming` 直接切换 `marginRight`。
+
+伪元素无法用 `sender.style` 直接操作。参考 `header` 和 `label` 的 `onCreate`，使用当前控件 ID 限定伪元素规则。共享规则现由 g5 函数管理。本次已用 Chrome 的首页副本在 320 至 1536px 共 11 种宽度核对布局及交互。
+
+### 按钮编程规范
+
+按钮自身样式写在控件的 `onCreate`，使用 `sender.style`。点击逻辑写在控件自己的 `onClick`，不要在根控件重复绑定。父容器布局单独处理。
+
+实例见 `rufiWebsite/main/page.xml` 的 `/divRoot/hero/intro/explore`。在 `onCreate` 中设置 `sender.style.backgroundColor`、圆角、响应式内边距及悬停效果。键盘激活调用 `sender.click()`，复用 `onClick` 中的 `ee.getControl("events").scrollIntoView();`。
+
+当前首页的初始化脚本会移除内联样式，故示例用 `data-local-style` 标记跳过清理。该标记为本页约定。已在 Chrome 的首页副本上验证 11 种宽度下的样式、点击及回车触发。
+
+### 响应式预览页实例
+
+见 `rufiWebsite/main/page.xml` 的 DivRoot。该页将主要文案保存在 Panel 的 `text`，在 `pageHead` 内提供 viewport，在 g5 函数中管理共享 CSS 网格和媒体查询。浏览器检查发现，ePage 生成的 Panel 自带绝对定位、宋体和 9pt 等内联样式。本例在 `onControlLoad` 中延迟到控件创建后，关闭 `ee.autoResize`，将纯文本 Panel 内容转为文本节点，移除页面内 Panel 的内联样式，交给 CSS 布局。此做法只适合整页由 CSS 接管且文本控件无子控件的场景，不能直接套用到含原生 Edit 或依赖停靠的页面。
+
+已通过本机 HTTPS 在 Chrome 桌面及 390px 视口查看，另用返回页面副本验证活动切换、详情开关和联系表单预览。尚未用 Studio 验证画布。表单字段是运行时创建的 HTML 控件。
+
+### 数据库示例
+
+已通过临时网页实测，当前项目连接名为 `DB`，实际数据库为 `RUFI`。旧示例中的 `PJ` 不适用于此连接。临时页面在 `project.xml` 登记并更新计数后才正常返回，撤销登记后地址回退到默认页面，HTTP 状态仍为 200。应检查实际返回内容。
+
+实测流程如下。DivRoot 的 `onControlLoad` 延迟调用页面事务集 `verifyCatalog()`。Script 1 执行 `eio.appendByte(1);`，Script 2 使用下列只读查询，Script 3 以 `eio.readByte()` 读取结果。浏览器收到 1，确认当前数据库名匹配。测试页已撤下。
+
+```js
+eio.readByte();
+var result = db.executeQuery("DB", "SELECT DB_NAME() AS catalogName");
+var ok = 0;
+if (result != null) {
+    db.read(result);
+    if (db.getString(result, "catalogName") == "RUFI") ok = 1;
+}
+eio.appendByte(ok);
+```
+
+项目负责人确认 ePage 通过 ODBC 连接数据库。本机有 32 位和 64 位 SQL Server Native Client 11.0 驱动。经授权在沙箱外使用 Windows 集成身份验证，通过 ODBC 对 localhost 默认实例执行只读查询成功。版本为 11.0.2100.60 Enterprise Edition (64-bit)，当前 Windows 身份具有 sysadmin 和建库权限。沙箱内无法使用该凭据。网页连接已按上例验证，未测试写入权限。
+
+在本项目的 `rufiWebsite/project.xml` 中，`dbConnections/connection` 通过 `name` 和 `connectionString` 属性登记连接。示例页面的 SQL 可搜索 `SELECT TOP` 和 `GETDATE()`，语法与 SQL Server 一致。仅核对了源码，未连接数据库，不能据此判断线上已安装的平台或版本。笔记不保存连接凭据。
+
+每学到新内容或发现典型范例，立即记录在本目录。已有同类笔记就补充原文，新建笔记则在这里添加链接。
+
+学习具体功能时优先查现有项目代码，结合集成开发环境的提示核对参数和用法。项目负责人说明，目前没有新版说明书，很多新增功能只在开发界面提供提示。旧手册用于理解基础概念，不能据此判断某个函数是否可用。
+
+### 原始主页面代码范例（已被新版首页替换）
+
+以下调用均来自 `rufiWebsite/main/page.xml`，已核对源码，未在运行环境中验证。旧编程手册正文未收录这些调用，参数含义需结合上下文或开发界面提示确认。
+
+| 控件路径 | 事件 | 示例 |
+| --- | --- | --- |
+| `/divRoot` | `onControlLoad` | `eb.processDock();` |
+| `/divRoot/panel114/panel115/panel130` | `onCreate` | `ee.tiledV(sender, 0, rect.h, 500);`，同一事件中还使用了 `eb.getClientSize().h` 计算高度 |
+| `/divRoot/panel114/panel115/panel130` | `onCreate` | `ee.tiledResizeV(this, 2);` |
+| `/divRoot/panel140/panel323` | `onCreate` | 用 `ee.setOnClick(c, function(sender, event) { ... });` 绑定点击回调（省略函数体） |
+
+**本项目的示例位于线上目录 `rufiWebsite/`，任何改动都会立即生效。** 学习时只读查看，笔记写在本目录。入口为 `main`，域名和路径规则见 [项目说明](../doc/README.md)。
+
+- [ePage 项目开发指南](ePage-AGENTS.md) 涵盖 Studio 控件编辑、组件封装、Task Set、数据库访问和 eServer 验证。
+- 阅读实例时，先查 `rufiWebsite/project.xml` 中的页面登记，再根据路径读取对应的 `page.xml`。例如，`/main` 是主页面，`/mainV1` 是旧版备份。
+
+后续记录注明参考文件或操作步骤，区分从源码读到的行为和在 Studio 或 eServer 中实际验证的结果。
+
+## 两份说明书的阅读笔记
+
+以下是旧版手册的说明，尚未在当前 Studio 或 eServer 中验证。
+
+### [ePage 用户使用指南 v2](ePage用户使用指南v2.docx)（2016）
+
+- 第二章第（五）节说明，编辑器中切换图层只影响设计视图。设置了 `layerName` 的控件在运行时创建后默认隐藏。排查页面内容缺失时，检查父级图层和初始化显示逻辑。
+- 第二章第（七）节说明，在控件结构表中选中父控件再粘贴，新增控件会放在该父控件的原点。适用于画布上有遮挡的情况。
+- 第三章介绍按比例布局。将 `dockX` 或 `dockY` 设为 `ratio` 可按比例调整对应方向的位置和尺寸。字体可单独使用 `fontSizeAuto`。
+- 原始示例 XML 对照检查发现，`rufiWebsite/main/page.xml` 中有 86 个控件设置了 `dockX=ratio`，还有 168 个使用 `fill`。其中“主列表”图层下嵌套了“项目组列表”和“任务列表”图层。
+
+### [ePage 编程参考手册](ePage编程参考手册.docx)（2015）
+
+- 第一章介绍客户端控件操作（`ee`）及底层事件和布局（`eb`）。`ee.tableAppendRow` 按设计时第一行的内容和样式追加表格行。
+- 第二章介绍服务端数据库、会话、请求和响应等接口。第三章介绍事务集的 `eio` 数据交换。写入和读取要按相同类型和顺序配对，`eio.clear()` 会同时清空输入和输出缓冲区并重置指针。
+- `eio.appendDataSet(sqlResult, fields, rowStart, rowCount)` 按逗号分隔的字段顺序打包，起始行从 0 计数。客户端用 `eio.readDataSet()` 读取。
+
+已通过本机 HTTPS 核对两个域名，根路径 / 和 /rufiWebsite/main 均返回新版首页。后续直接发布到 main，无需另设 preview。
+
+手机适配实例见 main/page.xml 的 g5Items 和控件 onCreate。820px 及以下扩大导航和关闭按钮触控区域，表单字号 16px，弹窗以 90dvh 限高并允许内部滚动。Chrome 对首页副本在 320 至 1536px 共 11 种宽度验证了横向溢出、导航同排、活动切换和表单预览，均通过。未做真机测试。
+
+- 首页 divRoot.onControlLoad 只调用 `g5.initHome();`。入口保留 setTimeout 延迟初始化，先 prepareHomeControls，再由 initHomeDialog 返回控制弹窗的函数，传给 initContactForm 和 initEventCards，最后 initHomeNavigation。homeControl 和 bindHomeAction 提供原有的控件定位与交互绑定。已通过 Chrome 11 种宽度检查。

@@ -1,0 +1,2870 @@
+<page>
+  <controls count="39">
+    <control type="DivRoot" pathname="/divRoot">
+      <backgroundColor>FAFCFF</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>766</height>
+      <left>0</left>
+      <onControlLoad>document.body.style.webkitTapHighlightColor = "rgba(0,0,0,0)";</onControlLoad>
+      <onPageCreate><![CDATA[ee.setText = function (panel, text) {
+        if (panel.label) {
+            panel.label.rows[0].cells[0].innerHTML = text;
+        } else {
+            addText(panel, text, "center", "middle", "宋体", 9, "#000000", "normal");
+        }
+        //if (panel._input) panel._inputHint = text;
+    }
+
+
+
+ee.setOnClick = function (div, func) {
+        div.eeOnClick = func;
+        if ("ontouchstart" in window) {
+            eb.addEvent(div, "touchstart", function (event) {
+                div.eeMouseDownX = event.changedTouches[0].screenX;
+                div.eeMouseDownY = event.changedTouches[0].screenY;
+                div.i_clickCanceled = false;
+                div.eeTouchStartTime = new Date();
+            }, false);
+            eb.addEvent(div, "touchend", function (event) {
+                var d = Math.pow(Math.abs(event.changedTouches[0].screenX - div.eeMouseDownX),2);
+                d += Math.pow(Math.abs(event.changedTouches[0].screenY - div.eeMouseDownY),2);
+                d = Math.sqrt(d);
+                if ((d < 20) &amp;&amp; ((new Date()).getTime() - div.eeTouchStartTime.getTime() < 600) &amp;&amp; (!div.i_clickCanceled)) {
+                    if (div.eeOnClick) {
+                        if (div.eeOnClick(div, event) == false) {
+                            var d = div.parentNode;
+                            while (d) {
+                                if (d.eeOnClickCancel) {
+                                    d.eeOnClickCancel(d, event);
+                                }
+                                d = d.parentNode;
+                            }
+                            window.event? window.event.cancelBubble = true : event.stopPropagation();
+                            event.returnValue = false;
+                            return false;
+                        }
+                    }
+                }
+            }, false);
+            eb.addEvent(div, "touchmove", function (event) {
+                var d = Math.pow(Math.abs(event.changedTouches[0].screenX - div.eeMouseDownX),2);
+                d += Math.pow(Math.abs(event.changedTouches[0].screenY - div.eeMouseDownY),2);
+                d = Math.sqrt(d);
+                if ((d>20) &amp;&amp; (!div.i_clickCanceled)) {
+                    div.i_clickCanceled = true;
+                    if (div.eeOnClickCancel) {
+                        div.eeOnClickCancel(div, event);
+                    }
+                }
+            }, false);
+        } else {
+            eb.addEvent(div, "click", function (event) {
+                if (div.eeOnClick) {
+                    if (div.eeOnClick(div, event) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }
+            }, false);
+        }
+    }
+
+ee.setOnMouseEnter = function (div, func) {
+        div.eeOnMouseEnter = func;
+        if (!("ontouchstart" in window)) {
+            eb.addEvent(div, "mouseenter", function (e) {
+                div.eeOnMouseEnter(div, e);
+            }, false);
+            eb.addEvent(div, "mouseover", function (e) {
+                div.eeOnMouseEnter(div, e);
+            }, false);
+        }
+    }
+ee.setOnMouseLeave = function (div, func) {
+        div.eeOnMouseLeave = func;
+        if (!("ontouchstart" in window)) {
+            eb.addEvent(div, "mouseleave", function (e) {
+                div.eeOnMouseLeave(div, e);
+            }, false);
+            eb.addEvent(div, "mouseout", function (e) {
+                div.eeOnMouseLeave(div, e);
+            }, false);
+        }
+    }
+
+
+eb.initMouseEvent = function (div) {
+        if ("ontouchstart" in window) {
+            if (div.eeMouseDown) {
+                eb.addEvent(div, "touchstart", function (event) {
+                    if (div.eeMouseDown(div, event, event.changedTouches[0].clientX, event.changedTouches[0].clientY) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+            if (div.eeMouseUp) {
+                eb.addEvent(div, "touchend", function (event) {
+                    if (div.eeMouseUp(div, event, event.changedTouches[0].clientX, event.changedTouches[0].clientY) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+            if (div.eeMouseMove) {
+                eb.addEvent(div, "touchmove", function (event) {
+                    if (div.eeMouseMove(div, event, event.changedTouches[0].clientX, event.changedTouches[0].clientY) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+        } else {
+            if (div.eeMouseDown) {
+                eb.addEvent(div, "mousedown", function (event) {
+                    if (div.eeMouseDown(div, event, event.x, event.y) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+            if (div.eeMouseUp) {
+                eb.addEvent(div, "mouseup", function (event) {
+                    if (div.eeMouseUp(div, event, event.x, event.y) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+            if (div.eeMouseMove) {
+                eb.addEvent(div, "mousemove", function (event) {
+                    if (div.eeMouseMove(div, event, event.x, event.y) == false) {
+                        window.event? window.event.cancelBubble = true : event.stopPropagation();
+                        event.returnValue = false;
+                        return false;
+                    }
+                }, false);
+            }
+        }
+    }
+
+function createPanel(parent, name, bgColor, left, top, width, height) {
+    var result = eb.createDiv(parent);
+    result.id = name;
+    eb.setDivRect(result, left, top, width, height);
+    if (bgColor.length == 6) {
+        result.style.backgroundColor = "#" + bgColor;
+    } else if (bgColor.length>0) {
+        result.style.backgroundColor = bgColor;
+    }
+    //if (name.length > 3) {
+    //    eval("parent." + name.substr(3, name.length) + "=result");
+    //}
+    if (parent.eeChildren == undefined) {
+        parent.eeChildren = new Array();
+    }
+    parent.eeChildren.push(result);
+    result.eeChildren = new Array();
+    return result;
+}]]></onPageCreate>
+      <pageHead><![CDATA[<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+
+<style>
+body {
+  touch-action: pan-y;
+}
+
+.aniAll3 {
+    transition: all 0.3s;
+}
+
+</style>]]></pageHead>
+      <top>0</top>
+      <width>909</width>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112">
+      <autoScroll>true</autoScroll>
+      <backgroundColor>FFFFFF</backgroundColor>
+      <backgroundImg>dark1.png</backgroundImg>
+      <backgroundImgMode>stretch</backgroundImgMode>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <ee_LocalName>popBlack</ee_LocalName>
+      <height>766</height>
+      <heightRatio>1</heightRatio>
+      <layerName>主界面黑背景弹窗合辑</layerName>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onClick>if (!ee.isInternalNode(sender, event.target)) {
+    return;
+}
+if (sender.a7 &amp;&amp; (sender.a7.style.visibility != "hidden")) return;
+sender.close();
+</onClick>
+      <onCreate><![CDATA[sender.style.position = "fixed";
+sender.style.zIndex=100;
+sender.v_canScroll = false;
+
+sender.addEventListener("mousewheel", function(e) {
+    if (!sender.v_canScroll) {
+        window.event? window.event.cancelBubble = true : e.stopPropagation();
+        e.returnValue = false;
+        return false;
+    }
+    sender.v_canScroll = false;
+});
+
+sender.close = function() {
+    for (var i=0; i<sender.eeChildren.length; i++) {
+        if (sender.eeChildren[i].style.visibility != "hidden") {
+            if (sender.eeChildren[i].close) {
+                sender.eeChildren[i].close();
+                ee.setVisible(this, false);
+            } else {
+                ee.showAni(sender.eeChildren[i], 1);
+            }
+        }
+    }
+}
+
+if ("ontouchstart" in window) {
+    if (g5.isIos) {
+        //1.touch down drag page bug
+        //2.touch down context menu
+        //eb.addEvent(sender, "touchstart", function (event) {
+        //    event.preventDefault();
+        //    window.event? window.event.cancelBubble = true : event.stopPropagation();
+        //    return false;
+        //}, false);
+        eb.addEvent(sender, "touchend", function (event) {
+            event.preventDefault();
+            window.event? window.event.cancelBubble = true : event.stopPropagation();
+            return false;
+        }, false);
+        eb.addEvent(sender, "touchmove", function (event) {
+            event.preventDefault();
+            window.event? window.event.cancelBubble = true : event.stopPropagation();
+            return false;
+        }, false);
+    }
+}
+]]></onCreate>
+      <sizeRatio>0.834254143646409</sizeRatio>
+      <top>0</top>
+      <width>909</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142">
+      <ani2Alpha>disappear:渐变消失</ani2Alpha>
+      <aniAlpha>appear:渐变出现</aniAlpha>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <ee_LocalName>a2</ee_LocalName>
+      <height>766</height>
+      <heightRatio>1</heightRatio>
+      <layerName>图片展示</layerName>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onAni2End>sender.close();
+</onAni2End>
+      <onClick>return;
+if (!ee.isInternalNode(sender, event.target)) {
+    return;
+}
+sender.parentNode.close();</onClick>
+      <onCreate><![CDATA[sender.c_photoRoot = ee.getControl("panel145");
+sender.c_photo = ee.getControl("panel75");
+sender.c_video = ee.getControl("panel76");
+sender.c_button1 = ee.getControl("panel8");
+sender.c_button2 = ee.getControl("panel52");
+sender.c_mobileBg = ee.getControl("panel607");
+sender.c_BtnConfirm = ee.getControl("panel613");
+sender.c_iosCover = ee.getControl("panel619");
+
+sender.show = function(photos, photo) {
+    ee.setVisible(this.c_mobileBg, g5.isMobile);
+    ee.setVisible(this.c_button1, true);
+    ee.setVisible(this.c_button2, true);
+    ee.setVisible(this.c_BtnConfirm, false);
+    if (g5.isMobile) {
+        this.setHammer();
+        
+        eb.setOuter(sender.c_photoRoot,0,0,0,0);
+        sender.c_button1.dockX = "disabled";
+        sender.c_button1.dockY = "bottom";
+        sender.c_button2.dockX = "disabled";
+        sender.c_button2.dockY = "bottom";
+        var w = eb.getClientSize().w;
+        w = parseInt(w - 100*2)/3;
+        ee.setRect(sender.c_button1, w,null,100,50);
+        ee.setRect(sender.c_button2, w+100+w,null,100,50);
+        sender.c_button1.style.borderRadius = "25px 0px 0px 25px";
+        sender.c_button2.style.borderRadius = "0px 25px 25px 0px";
+        sender.c_button1.style.backgroundColor = "";
+        sender.c_button2.style.backgroundColor = "";
+        eb.processDock();
+        var r = eb.getDivRectSetting(sender.c_photoRoot);
+        ee.setRect(sender.c_photo, 0,0,r.w, r.h);
+        ee.setRect(sender.c_iosCover, 0,0,r.w, r.h);
+    }
+    sender.v_photos = photos;
+    sender.v_index = -1;
+    for (var i = 0; i < photos.length; i++) {
+        if (photos[i]==photo) {
+            sender.v_index = i;
+            break;
+        }    
+    }
+    if (sender.v_index<0) return;
+    sender.refresh();    
+    document.addEventListener("keydown", this.onKeyDown);
+    ee.setVisible(this, true);
+    ee.setVisible(this.parentNode, true);
+}
+
+sender.showConfirm = function(photo, onConfirm) {
+    ee.setVisible(this.c_mobileBg, g5.isMobile);
+    ee.setVisible(this.c_button1, false);
+    ee.setVisible(this.c_button2, false);
+    ee.setVisible(this.c_BtnConfirm, true);
+    this.f_onConfirm = onConfirm;
+    if (g5.isMobile) {
+        this.setHammer();
+        
+        eb.setOuter(sender.c_photoRoot,0,0,0,0);
+        sender.c_button1.dockX = "disabled";
+        sender.c_button1.dockY = "bottom";
+        sender.c_button2.dockX = "disabled";
+        sender.c_button2.dockY = "bottom";
+        var w = eb.getClientSize().w;
+        w = parseInt(w - 100*2)/3;
+        ee.setRect(sender.c_button1, w,null,100,50);
+        ee.setRect(sender.c_button2, w+100+w,null,100,50);
+        sender.c_button1.style.borderRadius = "25px 0px 0px 25px";
+        sender.c_button2.style.borderRadius = "0px 25px 25px 0px";
+        sender.c_button1.style.backgroundColor = "";
+        sender.c_button2.style.backgroundColor = "";
+        eb.processDock();
+        var r = eb.getDivRectSetting(sender.c_photoRoot);
+        ee.setRect(sender.c_photo, 0,0,r.w, r.h);
+        ee.setRect(sender.c_iosCover, 0,0,r.w, r.h);
+    }
+    this.v_photos = new Array();
+    this.v_photos.push(photo);
+    this.v_index = 0;
+    sender.refresh();    
+    document.addEventListener("keydown", this.onKeyDown);
+    ee.setVisible(this, true);
+    ee.setVisible(this.parentNode, true);
+}
+
+sender.setHammer = function() {
+    if (!g5.isMobile) return;
+    sender.c_photo.dockX = "disabled";
+    sender.c_photo.dockY = "disabled";
+    sender.v_touchEnd = true;
+    sender.v_r = eb.getDivRectSetting(sender);
+    sender.v_startP = new Point(0,0);
+    if (sender.hammer) sender.hammer.destroy();
+    sender.hammer = new Hammer(sender.c_photoRoot);
+    
+    /*
+    ee.getControl("panel75").addEventListener("touchstart", function(ev) {
+        console.log("touchStart Received");
+    });
+    ee.getControl("panel75").addEventListener("touchend", function() {
+        console.log("touchEnd Received");
+    });
+    ee.getControl("panel75").addEventListener("touchmove", function() {
+        console.log("touchmove Received");
+    });
+    */
+    
+    sender.hammer.get("pinch").set({ enable: true });
+    sender.hammer.get("pan").set({ direction: Hammer.DIRECTION_ALL });
+    sender.hammer.on("pan", function(ev) {
+        if (sender.v_touchEnd) {
+            sender.v_r = eb.getDivRectSetting(sender.c_photo);
+            sender.v_startP.x = ev.deltaX;
+            sender.v_startP.y = ev.deltaY;
+            sender.v_touchEnd = false;
+        }
+        if (ev.eventType == 4) {
+            sender.v_touchEnd = true;
+        }
+        var r0 = eb.getDivRectSetting(sender.c_photoRoot);
+        var r = new Rect();
+        r.x = sender.v_r.x + ev.deltaX - sender.v_startP.x;
+        r.y = sender.v_r.y + ev.deltaY - sender.v_startP.y;
+        r.w = sender.v_r.w;
+        r.h = sender.v_r.h;
+        r.x = Math.min(0, r.x);
+        r.y = Math.min(0, r.y);
+        if (r.x+r.w<r0.w) r.x = r0.w-r.w;
+        if (r.y+r.h<r0.h) r.y = r0.h-r.h;
+        ee.setRect(sender.c_photo, r.x,r.y, null, null);
+        if (sender.c_iosCover.style.visibility == "visible") {
+            ee.setRect(sender.c_iosCover, r.x,r.y, null, null);
+        }
+    });
+    
+    sender.hammer.on("pinchstart", function(ev) {
+        sender.v_r = eb.getDivRectSetting(sender.c_photo);
+        sender.v_scale = ev.scale;
+        sender.v_ri = new Rect();
+        sender.v_ri.w = sender.c_photo.img.width;
+        sender.v_ri.h = sender.c_photo.img.height;
+    });
+    sender.hammer.on("pinchmove",  function(ev) {
+        var r0 = eb.getDivRectSetting(sender.c_photoRoot);
+        var r = new Rect();
+        var sc = Math.min(ev.scale/sender.v_scale, Math.max(r0.w*2/sender.v_ri.w, r0.h*2/sender.v_ri.h));
+        r.w = parseInt(sender.v_r.w * sc);
+        r.h = parseInt(sender.v_r.h * sc);
+        r.w = Math.max(r.w, r0.w);
+        r.h = Math.max(r.h, r0.h);
+        r.x = parseInt((sender.v_r.x + sender.v_r.w/2) - r.w/2 + ev.deltaX);
+        r.y = parseInt((sender.v_r.y + sender.v_r.h/2) - r.h/2 + ev.deltaY);
+        r.x = Math.min(0, r.x);
+        r.y = Math.min(0, r.y);
+        if (r.x+r.w<r0.w) r.x = r0.w-r.w;
+        if (r.y+r.h<r0.h) r.y = r0.h-r.h;
+        ee.setRect(sender.c_photo, r.x,r.y,r.w,r.h);
+        ee.setVisible(sender.c_iosCover, false);
+        //if (sender.c_iosCover.style.visibility == "visible") {
+        //    ee.setRect(sender.c_iosCover, r.x,r.y,r.w,r.h);
+        //}
+    });
+    sender.hammer.on("pinchend",  function(ev) {
+        sender.v_touchEnd = true;
+    });
+    sender.hammer.on("swipeleft",  function(ev) {
+        var r0 = eb.getDivRectSetting(sender.c_photoRoot);
+        var r1 = eb.getDivRectSetting(sender.c_photo);
+        if (r0.w!=r1.w) return;
+        sender.clickRight();
+    });
+    sender.hammer.on("swiperight",  function(ev) {
+        var r0 = eb.getDivRectSetting(sender.c_photoRoot);
+        var r1 = eb.getDivRectSetting(sender.c_photo);
+        if (r0.w!=r1.w) return;
+        //g5.writeLog(ev.type);
+        sender.clickLeft();
+    });
+    /*
+    var c = document.getElementById("divRoot");
+    c.style.overflow = "hidden";
+    var c = document.getElementById("ee_divRoot");
+    c.style.overflow = "hidden";
+    var c = ee.getControl("panel134");
+    c.style.overflow = "hidden";    
+    */
+}
+
+sender.onKeyDown = function(event) {
+    event = event || window.event;
+    if (event.keyCode == 37) {
+        ee.getControl("panel8").click();
+    } else if (event.keyCode == 39) {
+        ee.getControl("panel52").click();
+    } else if (event.keyCode == 27) {
+        sender.parentNode.click();
+    }
+}
+
+sender.refresh = function() {
+    if (this.v_index<0) return;
+    if (this.v_index>=this.v_photos.length) return;
+    var v_photo = this.v_photos[this.v_index];
+    var rect = eb.getDivRect(this.c_photo);
+    this.c_video.innerHTML = "";
+    ee.setVisible(this.c_video, false);
+    if (v_photo.substr(0,4) == "?YTB") {
+        ee.setVisible(this.c_photo, false);
+        this.c_video.innerHTML =
+            "<iframe width='" + rect.w + "' height='" + rect.h + "' src='https://www.youtube.com/embed/" +
+            v_photo.substr(4, v_photo.length) + 
+            "' frameborder='0' allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture' allowfullscreen></iframe>";
+        ee.setVisible(this.c_video, true);
+        ee.setVisible(this.c_iosCover, false);
+    } else {
+        this.c_photo.imgUrl = g5.getUserTitleBgUrl(v_photo)[1];
+        ee.setImage(this.c_photo, this.c_photo.imgUrl,"fill","","");
+        ee.setVisible(this.c_photo, true);
+        ee.setVisible(this.c_iosCover, g5.isIos);
+        if (g5.isIos) ee.setImage(this.c_iosCover, this.c_photo.imgUrl,"fill","","");
+    }
+}
+
+sender.clear = function() {
+    ee.setImage(this.c_photo,"","fill","","");
+    this.c_video.innerHTML = "";
+    ee.setVisible(this.c_photo, false);
+    ee.setVisible(this.c_video, false);
+}
+
+sender.close = function() {
+    ee.setVisible(this.parentNode, false);
+    ee.setVisible(this, false);
+    document.removeEventListener("keydown", this.onKeyDown);
+    this.clear();
+}
+
+sender.clickLeft = function() {
+    if (sender.v_photos.length<=1) return;
+    this.c_photoRoot.className = "aniAll3";
+    this.c_photoRoot.id = "";
+    this.c_photo.id = "";
+    this.c_video.id= "";
+    var r = eb.getDivRectSetting(this);
+    var delCon = this.c_photoRoot;
+    ee.setRect(delCon,r.w,null,null,null);
+    setTimeout(function() {
+        ee.removeControl(delCon);
+    }, 500);
+    
+    this.c_photoRoot = createPanel(this, "panel145", "",-r.w,0,r.w,r.h);
+    ee.setOnClick(this.c_photoRoot, function(senderP, event) {
+        senderP.parentNode.parentNode.close();
+    }); 
+    ee.changeParent(this.c_photoRoot,this,1);
+    this.c_photoRoot.className = "aniAll3";
+    this.c_photo = createPanel(this.c_photoRoot, "panel75", "",0,0,r.w,r.h);    
+    this.c_video = createPanel(this.c_photoRoot, "panel76", "",0,0,r.w,r.h);
+    this.setHammer();    
+    if (this.v_index==0) {
+        this.v_index = this.v_photos.length-1;
+    } else {
+        this.v_index--;
+    }
+    this.refresh();
+    eb.setDivRect(this.c_photoRoot,0,null,null,null);
+}
+
+sender.clickRight = function() {
+    if (sender.v_photos.length<=1) return;
+    this.c_photoRoot.className = "aniAll3";
+    this.c_photoRoot.id = "";
+    this.c_photo.id = "";
+    this.c_video.id= "";
+    var r = eb.getDivRectSetting(this);
+    var delCon = this.c_photoRoot;
+    ee.setRect(delCon,-r.w,null,null,null);
+    setTimeout(function() {
+        ee.removeControl(delCon);
+    }, 500);
+
+    this.c_photoRoot = createPanel(this, "panel145", "",r.w,0,r.w,r.h);
+    ee.setOnClick(this.c_photoRoot, function(senderP, event) {
+        senderP.parentNode.parentNode.close();
+    }); 
+    ee.changeParent(this.c_photoRoot,this,1);
+    this.c_photoRoot.className = "aniAll3";
+    this.c_photo = createPanel(this.c_photoRoot, "panel75", "",0,0,r.w,r.h);    
+    this.c_video = createPanel(this.c_photoRoot, "panel76", "",0,0,r.w,r.h);    
+    this.setHammer(); 
+    if (this.v_index >= this.v_photos.length-1) {
+        this.v_index = 0;
+    } else {
+        this.v_index++;
+    }
+    this.refresh();
+    eb.setDivRect(this.c_photoRoot,0,null,null,null);
+}
+]]></onCreate>
+      <sizeRatio>0.834254143646409</sizeRatio>
+      <top>0</top>
+      <width>909</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel607">
+      <backgroundColor>403534</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>766</height>
+      <heightRatio>1</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <note>c_mobileBg</note>
+      <sizeRatio>0.834254143646409</sizeRatio>
+      <top>0</top>
+      <width>909</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel145">
+      <backgroundImgMode>fill</backgroundImgMode>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>666</height>
+      <heightRatio>0.867549668874172</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>80</left>
+      <leftRatio>0.0883977900552486</leftRatio>
+      <note>c_photoRoot</note>
+      <onClick>sender.parentNode.parentNode.close();</onClick>
+      <outerBottom>50</outerBottom>
+      <outerLeft>80</outerLeft>
+      <outerRight>80</outerRight>
+      <outerTop>50</outerTop>
+      <sizeRatio>0.879194630872483</sizeRatio>
+      <top>50</top>
+      <topRatio>0.0662251655629139</topRatio>
+      <width>749</width>
+      <widthRatio>0.823204419889503</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel145/panel75">
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>666</height>
+      <heightRatio>1</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <note>c_photo</note>
+      <sizeRatio>0.879194630872483</sizeRatio>
+      <top>0</top>
+      <width>749</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel145/panel76">
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>666</height>
+      <heightRatio>1</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <note>c_video</note>
+      <sizeRatio>0.879194630872483</sizeRatio>
+      <top>0</top>
+      <width>749</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel147">
+      <height>49</height>
+      <heightRatio>0.0649006622516556</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>10</left>
+      <leftRatio>0.0110497237569061</leftRatio>
+      <sizeRatio>0.844827586206897</sizeRatio>
+      <top>10</top>
+      <topRatio>0.0132450331125828</topRatio>
+      <width>58</width>
+      <widthRatio>0.0640883977900552</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel147/panel146">
+      <backgroundImg>i087_01.png</backgroundImg>
+      <backgroundImgMode>fill</backgroundImgMode>
+      <cursor>pointer</cursor>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <height>39</height>
+      <heightRatio>0.795918367346939</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>5</left>
+      <leftRatio>0.0862068965517241</leftRatio>
+      <onClick>sender.parentNode.parentNode.close();</onClick>
+      <outerBottom>5</outerBottom>
+      <outerLeft>5</outerLeft>
+      <outerRight>5</outerRight>
+      <outerTop>5</outerTop>
+      <sizeRatio>0.8125</sizeRatio>
+      <top>5</top>
+      <topRatio>0.102040816326531</topRatio>
+      <width>48</width>
+      <widthRatio>0.827586206896552</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel619">
+      <cursor>pointer</cursor>
+      <dockX>fill</dockX>
+      <dockY>fill</dockY>
+      <fontBold>true</fontBold>
+      <fontColor>1E90FF</fontColor>
+      <fontSize>14</fontSize>
+      <height>766</height>
+      <heightRatio>1</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <note>c_iosCover</note>
+      <onCreate>eb.setAlpha(sender, 1);
+sender.addEventListener("touchstart", function(ev) {
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+    //ev.preventDefault();
+});
+
+sender.addEventListener("touchmove", function(ev) {
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("touchend", function(ev) {
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("touchcanceled", function(ev) {
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("touchenter", function(ev) {
+    console.log("touchenter");
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("touchleave", function(ev) {
+    console.log("touchleave");
+    var newEv = new TouchEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("pointerdown", function(ev) {
+    var newEv = new PointerEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("pointerup", function(ev) {
+    var newEv = new PointerEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+sender.addEventListener("pointermove", function(ev) {
+    var newEv = new PointerEvent(ev.type, ev);
+    sender.parentNode.c_photoRoot.dispatchEvent(newEv);
+});
+
+
+
+</onCreate>
+      <sizeRatio>0.834254143646409</sizeRatio>
+      <top>0</top>
+      <width>909</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel8">
+      <backgroundImgMode>fill</backgroundImgMode>
+      <cursor>pointer</cursor>
+      <dockX>left</dockX>
+      <dockY>center</dockY>
+      <fontBold>true</fontBold>
+      <fontColor>1E90FF</fontColor>
+      <fontSize>14</fontSize>
+      <height>176</height>
+      <heightRatio>0.233112582781457</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onCreate><![CDATA[sender.style.borderRadius = "0px 25px 25px 0px";
+sender.baseColor = "rgba(0,0,0,0.2)";
+sender.style.backgroundColor = sender.baseColor;
+ee.setText(sender,"<svg viewBox=\"0 0 800 800\" style=\"display:inline;height:1.9em;width:1.9em;margin:0px 0px 0px 0px;fill:#ffffff;vertical-align:middle;\">"+g5.iconLeft+"</svg>");
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.5)";
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = sender.baseColor;
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.8)";
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.5)";
+}
+ee.setOnClick(sender, function(sender, event) {
+    sender.parentNode.clickLeft();
+    window.event? window.event.cancelBubble = true : event.stopPropagation();
+});
+eb.initMouseEvent(sender);
+
+]]></onCreate>
+      <sizeRatio>3.2</sizeRatio>
+      <text><![CDATA[<]]></text>
+      <top>295</top>
+      <topRatio>0.382781456953642</topRatio>
+      <width>55</width>
+      <widthRatio>0.0607734806629834</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel52">
+      <backgroundImgMode>fill</backgroundImgMode>
+      <cursor>pointer</cursor>
+      <dockX>right</dockX>
+      <dockY>center</dockY>
+      <fontBold>true</fontBold>
+      <fontColor>1E90FF</fontColor>
+      <fontSize>14</fontSize>
+      <height>176</height>
+      <heightRatio>0.233112582781457</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>854</left>
+      <leftRatio>0.939226519337017</leftRatio>
+      <onCreate><![CDATA[sender.style.borderRadius = "25px 0px 0px 25px";
+sender.baseColor = "rgba(0,0,0,0.2)";
+sender.style.backgroundColor = sender.baseColor;
+ee.setText(sender,"<svg viewBox=\"0 0 800 800\" style=\"display:inline;height:1.9em;width:1.9em;margin:0px 0px 0px 0px;fill:#ffffff;vertical-align:middle;\">"+g5.iconRight+"</svg>");
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.5)";
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = sender.baseColor;
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.8)";
+    window.event? window.event.cancelBubble = true : event.stopPropagation();
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    if (sender.style.backgroundColor.length>0) sender.style.backgroundColor = "rgba(0,0,0,0.5)";
+    window.event? window.event.cancelBubble = true : event.stopPropagation();
+}
+ee.setOnClick(sender, function(sender, event) {
+    sender.parentNode.clickRight();
+    window.event? window.event.cancelBubble = true : event.stopPropagation();
+});
+eb.initMouseEvent(sender);
+
+]]></onCreate>
+      <sizeRatio>3.2</sizeRatio>
+      <text><![CDATA[>]]></text>
+      <top>295</top>
+      <topRatio>0.382781456953642</topRatio>
+      <width>55</width>
+      <widthRatio>0.0607734806629834</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel142/panel613">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <dockX>center</dockX>
+      <dockY>bottom</dockY>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>40</height>
+      <heightRatio>0.0529801324503311</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>374</left>
+      <leftRatio>0.411049723756906</leftRatio>
+      <note>c_BtnConfirm</note>
+      <onClick>sender.parentNode.f_onConfirm();
+sender.parentNode.parentNode.close();
+window.event? window.event.cancelBubble = true : event.stopPropagation();
+</onClick>
+      <onCreate>sender.BStyle = function(color1,color2,color3,text1,text2,text3,tColor1,tColor2,tColor3,bdColor) {
+    this.color1 = color1;
+    this.color2 = color2
+    this.color3 = color3;
+    this.text1 = text1;
+    this.text2 = text2;
+    this.text3 = text3;
+    this.tColor1 = tColor1;
+    this.tColor2 = tColor2;
+    this.tColor3 = tColor3;
+    this.bdColor = bdColor;
+}
+sender.v_style = [
+    new sender.BStyle("#20b020","#20c020","#30a030","发送","发送","发送","#ffffff","#ffffff","#ffffff","")
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <outerBottom>30</outerBottom>
+      <sizeRatio>0.25</sizeRatio>
+      <text>发送</text>
+      <top>696</top>
+      <topRatio>0.907284768211921</topRatio>
+      <width>160</width>
+      <widthRatio>0.176795580110497</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257">
+      <ani2Alpha>disappear:渐变消失</ani2Alpha>
+      <ani2Size>pointDisappear:收缩消失成点</ani2Size>
+      <aniAlpha>appear:渐变出现</aniAlpha>
+      <backgroundColor>FFFFFF</backgroundColor>
+      <backgroundImgMode>fill</backgroundImgMode>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>center</dockX>
+      <dockY>center</dockY>
+      <ee_LocalName>a6</ee_LocalName>
+      <height>255</height>
+      <heightRatio>0.337748344370861</heightRatio>
+      <layerName>通用确认窗口</layerName>
+      <layerVisible>false</layerVisible>
+      <left>269</left>
+      <leftRatio>0.295027624309392</leftRatio>
+      <onAni2End>ee.setVisible(ee.getControl("panel112"), false);
+</onAni2End>
+      <onClick>        window.event? window.event.cancelBubble = true : event.stopPropagation();
+</onClick>
+      <onCreate>sender.style.boxSizing="border-box";
+sender.style.borderWidth = "1px";
+sender.style.borderColor = "#a0a0a0";
+sender.style.borderStyle = "solid";
+sender.style.borderRadius = "10px";
+sender.style.boxShadow = "5px 5px 15px #808080";
+
+sender.show = function(title,text,bStyle1,bStyle2,onComplete,onButton1) {
+    ee.setText(this.c_title,title);
+    ee.setText(this.c_text,text);
+    this.c_btnCancel.v_style = bStyle1;
+    this.c_btnCancel.init(0);
+    this.c_btnOK.v_style = bStyle2;
+    this.c_btnOK.init(0);
+    this.onComplete = onComplete;
+    this.onButton1 = onButton1;
+    ee.setVisible(this.parentNode, true);
+    ee.setVisible(this, true);
+    document.addEventListener("keydown", this.onKeyDown);
+}
+
+sender.close = function() {
+    ee.setVisible(this, false);
+    ee.setVisible(this.parentNode, false);
+    document.removeEventListener("keydown", this.onKeyDown);
+}
+
+sender.onKeyDown = function(event) {
+    event = event || window.event;
+    if (event.keyCode == 13) {
+        sender.close();
+        if (sender.onComplete) sender.onComplete();
+    } else if (event.keyCode == 27) {
+        sender.parentNode.close();
+        if (!eb.isEmpty(sender.onButton1)) {
+            sender.onButton1();
+            sender.onButton1 = null;
+        }
+    }
+}
+
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchstart", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchend", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchmove", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+}
+
+
+
+
+</onCreate>
+      <sizeRatio>0.689189189189189</sizeRatio>
+      <top>255</top>
+      <topRatio>0.33112582781457</topRatio>
+      <width>370</width>
+      <widthRatio>0.408839779005525</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel258">
+      <ee_LocalName>c_text</ee_LocalName>
+      <fontColor>657786</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>116</height>
+      <heightRatio>0.454901960784314</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>26</left>
+      <leftRatio>0.0702702702702703</leftRatio>
+      <sizeRatio>0.361370716510903</sizeRatio>
+      <text>此操作不可撤消，并且将从你的个人资料、关注你的任何账号的时间线以及 GET搜索结果中移除。</text>
+      <top>58</top>
+      <topRatio>0.227450980392157</topRatio>
+      <width>321</width>
+      <widthRatio>0.867567567567568</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel259">
+      <dockX>center</dockX>
+      <ee_LocalName>c_title</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>202326</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>14</fontSize>
+      <height>39</height>
+      <heightRatio>0.152941176470588</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>57</left>
+      <leftRatio>0.154054054054054</leftRatio>
+      <onCreate>sender.label.style.tableLayout = "fixed";
+sender.label.rows[0].cells[0].style.overflow = "hidden";
+sender.label.rows[0].cells[0].style.textOverflow = "ellipsis";
+sender.label.rows[0].cells[0].style.whiteSpace = "nowrap";
+</onCreate>
+      <sizeRatio>0.152941176470588</sizeRatio>
+      <text>删除发言</text>
+      <top>18</top>
+      <topRatio>0.0705882352941176</topRatio>
+      <width>255</width>
+      <widthRatio>0.689189189189189</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel260">
+      <backgroundColor>00C0C0</backgroundColor>
+      <cursor>move</cursor>
+      <dockX>fill</dockX>
+      <dockY>top</dockY>
+      <height>65</height>
+      <heightRatio>0.254901960784314</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onCreate><![CDATA[sender.v_down = false;
+sender.style.backgroundColor = "rgba(255,255,255,0.01)";
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchstart", function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.changedTouches[0].screenX;
+        sender.v_y = event.changedTouches[0].screenY;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchend", function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchmove", function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.changedTouches[0].screenX - sender.v_x;
+            var dy = event.changedTouches[0].screenY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.changedTouches[0].screenX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.changedTouches[0].screenY ;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+} else {
+    sender.onpointerdown = function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.clientX;
+        sender.v_y = event.clientY;
+        sender.setPointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointerup = function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        sender.releasePointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointermove = function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.clientX - sender.v_x;
+            var dy = event.clientY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.clientX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.clientY;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+}
+
+
+
+
+]]></onCreate>
+      <sizeRatio>0.175675675675676</sizeRatio>
+      <top>0</top>
+      <width>370</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel261">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <ee_LocalName>c_btnCancel</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>40</height>
+      <heightRatio>0.156862745098039</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>56</left>
+      <leftRatio>0.151351351351351</leftRatio>
+      <onClick>sender.parentNode.close();
+if (!eb.isEmpty(sender.parentNode.onButton1)) {
+    sender.parentNode.onButton1();
+    sender.parentNode.onButton1 = null;
+}
+</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.317460317460317</sizeRatio>
+      <text>取消</text>
+      <top>183</top>
+      <topRatio>0.717647058823529</topRatio>
+      <width>126</width>
+      <widthRatio>0.340540540540541</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel262">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <ee_LocalName>c_btnOK</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>40</height>
+      <heightRatio>0.156862745098039</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>205</left>
+      <leftRatio>0.554054054054054</leftRatio>
+      <onClick>sender.parentNode.close();
+sender.parentNode.onComplete();</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.317460317460317</sizeRatio>
+      <text>确认</text>
+      <top>183</top>
+      <topRatio>0.717647058823529</topRatio>
+      <width>126</width>
+      <widthRatio>0.340540540540541</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel257/panel306">
+      <cursor>pointer</cursor>
+      <dockX>right</dockX>
+      <dockY>top</dockY>
+      <height>36</height>
+      <heightRatio>0.141176470588235</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>316</left>
+      <leftRatio>0.854054054054054</leftRatio>
+      <onClick>sender.parentNode.close();</onClick>
+      <onCreate><![CDATA[ee.setText(sender,
+    "<svg viewBox=\"0 0 24 24\" style=\"font-size: 13px;height:1.5em;width:1.5em;margin:5px 8px 8px 5px;fill:rgba(80,80,80,1);vertical-align:middle;\">" + g5.icon.close + "</svg>"
+);
+sender.style.borderRadius = "50%";
+ee.setOnMouseEnter(sender, function(sender,event) {
+    sender.style.backgroundColor = "#dfeffa";
+});    
+ee.setOnMouseLeave(sender, function(sender,event) {
+    sender.style.backgroundColor = "";
+});
+]]></onCreate>
+      <outerRight>18</outerRight>
+      <outerTop>15</outerTop>
+      <sizeRatio>1</sizeRatio>
+      <top>15</top>
+      <topRatio>0.0588235294117647</topRatio>
+      <width>36</width>
+      <widthRatio>0.0972972972972973</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344">
+      <ani2Alpha>disappear:渐变消失</ani2Alpha>
+      <ani2Size>pointDisappear:收缩消失成点</ani2Size>
+      <aniAlpha>appear:渐变出现</aniAlpha>
+      <backgroundColor>FFFFFF</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>center</dockX>
+      <dockY>center</dockY>
+      <ee_LocalName>a7</ee_LocalName>
+      <height>211</height>
+      <heightRatio>0.279470198675497</heightRatio>
+      <layerName>通用提示窗口</layerName>
+      <layerVisible>false</layerVisible>
+      <left>275</left>
+      <leftRatio>0.301657458563536</leftRatio>
+      <onAni2End>ee.setVisible(sender.parentNode, false);
+</onAni2End>
+      <onClick>        window.event? window.event.cancelBubble = true : event.stopPropagation();
+</onClick>
+      <onCreate>//samples
+/*
+popBlack.a7.show(
+        "提示", "修改您的用户信息完成",
+        [new g5.BStyle("#1da1f2","#1a91da","#1781c2","确定","确定","确定","#ffffff","#ffffff","#ffffff","")],
+        //[new g5.BStyle("","#e8f5fe","#d2ecfc","确定","确定","确定","#1da1f2","#1da1f2","#1da1f2","#1da1f2")],
+        function() {}
+    );
+*/
+
+//public
+sender.style.boxSizing="border-box";
+sender.style.borderWidth = "1px";
+sender.style.borderColor = "#a0a0a0";
+sender.style.borderStyle = "solid";
+sender.style.borderRadius = "10px";
+sender.style.boxShadow = "5px 5px 15px #808080";
+//sender.className = "elementToFadeInAndOut";
+   
+   
+//implementation
+sender.show = function(title,text,bStyle,onComplete) {
+    ee.setText(this.c_title,title);
+    ee.setText(this.c_text,text);
+    this.c_btnOk.v_style = bStyle;
+    this.c_btnOk.init(0);
+    this.onComplete = onComplete;
+    ee.setVisible(this.parentNode, true);
+    ee.setVisible(this, true);
+    document.addEventListener("keydown", this.onKeyDown);
+}
+
+sender.close = function() {
+    ee.setVisible(this, false);
+    ee.setVisible(this.parentNode, false);
+    document.removeEventListener("keydown", this.onKeyDown);
+}
+
+sender.onKeyDown = function(event) {
+    event = event || window.event;
+    if (event.keyCode == 13) {
+        sender.close();
+        sender.onComplete();        
+    }
+}
+
+
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchstart", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchend", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchmove", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+}</onCreate>
+      <sizeRatio>0.587743732590529</sizeRatio>
+      <top>277</top>
+      <topRatio>0.360264900662252</topRatio>
+      <width>359</width>
+      <widthRatio>0.396685082872928</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344/panel345">
+      <ee_LocalName>c_text</ee_LocalName>
+      <fontColor>657786</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>78</height>
+      <heightRatio>0.369668246445498</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>26</left>
+      <leftRatio>0.0724233983286908</leftRatio>
+      <sizeRatio>0.252427184466019</sizeRatio>
+      <text>此操作不可撤消，并且将从你的个人资料、关注你的任何账号的时间线以及 GET搜索结果中移除。</text>
+      <top>54</top>
+      <topRatio>0.255924170616114</topRatio>
+      <width>309</width>
+      <widthRatio>0.860724233983287</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344/panel346">
+      <dockX>center</dockX>
+      <ee_LocalName>c_title</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>202326</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>14</fontSize>
+      <height>39</height>
+      <heightRatio>0.184834123222749</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>25</left>
+      <leftRatio>0.0696378830083565</leftRatio>
+      <sizeRatio>0.12621359223301</sizeRatio>
+      <text>删除发言</text>
+      <top>18</top>
+      <topRatio>0.0853080568720379</topRatio>
+      <width>309</width>
+      <widthRatio>0.860724233983287</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344/panel347">
+      <backgroundColor>00C0C0</backgroundColor>
+      <cursor>move</cursor>
+      <dockX>fill</dockX>
+      <dockY>top</dockY>
+      <height>65</height>
+      <heightRatio>0.308056872037915</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onCreate><![CDATA[sender.v_down = false;
+sender.style.backgroundColor = "rgba(255,255,255,0.01)";
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchstart", function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.changedTouches[0].screenX;
+        sender.v_y = event.changedTouches[0].screenY;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchend", function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchmove", function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.changedTouches[0].screenX - sender.v_x;
+            var dy = event.changedTouches[0].screenY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.changedTouches[0].screenX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.changedTouches[0].screenY ;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+} else {
+    sender.onpointerdown = function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.clientX;
+        sender.v_y = event.clientY;
+        sender.setPointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointerup = function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        sender.releasePointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointermove = function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.clientX - sender.v_x;
+            var dy = event.clientY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.clientX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.clientY;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+}
+
+
+
+
+]]></onCreate>
+      <sizeRatio>0.181058495821727</sizeRatio>
+      <top>0</top>
+      <width>359</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344/panel349">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <dockX>center</dockX>
+      <ee_LocalName>c_btnOk</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <height>40</height>
+      <heightRatio>0.18957345971564</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>116</left>
+      <leftRatio>0.323119777158774</leftRatio>
+      <onClick>sender.parentNode.close();
+sender.parentNode.onComplete();</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.317460317460317</sizeRatio>
+      <text>确认</text>
+      <top>142</top>
+      <topRatio>0.672985781990521</topRatio>
+      <width>126</width>
+      <widthRatio>0.350974930362117</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel344/panel350">
+      <cursor>pointer</cursor>
+      <dockX>right</dockX>
+      <dockY>top</dockY>
+      <height>36</height>
+      <heightRatio>0.170616113744076</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>305</left>
+      <leftRatio>0.84958217270195</leftRatio>
+      <onClick>sender.parentNode.close();</onClick>
+      <onCreate><![CDATA[ee.setText(sender,
+    "<svg viewBox=\"0 0 24 24\" style=\"font-size: 13px;height:1.5em;width:1.5em;margin:5px 8px 8px 5px;fill:rgba(80,80,80,1);vertical-align:middle;\">" + g5.icon.close + "</svg>"
+);
+sender.style.borderRadius = "50%";
+ee.setOnMouseEnter(sender, function(sender,event) {
+    sender.style.backgroundColor = "#dfeffa";
+});    
+ee.setOnMouseLeave(sender, function(sender,event) {
+    sender.style.backgroundColor = "";
+});
+]]></onCreate>
+      <outerRight>18</outerRight>
+      <outerTop>15</outerTop>
+      <sizeRatio>1</sizeRatio>
+      <top>15</top>
+      <topRatio>0.0710900473933649</topRatio>
+      <width>36</width>
+      <widthRatio>0.100278551532033</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630">
+      <ani2Alpha>disappear:渐变消失</ani2Alpha>
+      <ani2Size>pointDisappear:收缩消失成点</ani2Size>
+      <aniAlpha>appear:渐变出现</aniAlpha>
+      <backgroundColor>FFFFFF</backgroundColor>
+      <backgroundImgMode>fill</backgroundImgMode>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>center</dockX>
+      <dockY>center</dockY>
+      <ee_LocalName>a10</ee_LocalName>
+      <height>209</height>
+      <heightRatio>0.27682119205298</heightRatio>
+      <layerName>通用字符串输入窗口</layerName>
+      <layerVisible>false</layerVisible>
+      <left>275</left>
+      <leftRatio>0.301657458563536</leftRatio>
+      <onAni2End>ee.setVisible(ee.getControl("panel112"), false);
+</onAni2End>
+      <onClick>        window.event? window.event.cancelBubble = true : event.stopPropagation();
+</onClick>
+      <onCreate>sender.style.boxSizing="border-box";
+sender.style.borderWidth = "1px";
+sender.style.borderColor = "#a0a0a0";
+sender.style.borderStyle = "solid";
+sender.style.borderRadius = "10px";
+sender.style.boxShadow = "5px 5px 15px #808080";
+
+sender.show = function(title,text,inputHint,defaultValue,bStyle1,bStyle2,onComplete,onButton1) {
+    ee.setText(this.c_title,title);
+    ee.setText(this.c_p1.c_text,text);
+    this.c_btnCancel.v_style = bStyle1;
+    this.c_btnCancel.init(0);
+    this.c_btnOK.v_style = bStyle2;
+    this.c_btnOK.init(0);
+    ee.setText(this.c_p1.c_edit, inputHint);
+    this.c_p1.c_edit._inputHint = inputHint;
+    ee.setEditText(this.c_p1.c_edit, defaultValue);
+    this.onComplete = onComplete;
+    this.onButton1 = onButton1;
+    ee.setVisible(this.parentNode, true);
+    ee.setVisible(this, true);
+    document.addEventListener("keydown", this.onKeyDown);
+}
+
+sender.close = function() {
+    ee.setVisible(this, false);
+    ee.setVisible(this.parentNode, false);
+    document.removeEventListener("keydown", this.onKeyDown);
+}
+
+sender.onKeyDown = function(event) {
+    event = event || window.event;
+    if (event.keyCode == 13) {
+        sender.close();
+        if (sender.onComplete) sender.onComplete(ee.getEditText(ee.getControl("edit1")));
+    } else if (event.keyCode == 27) {
+        sender.parentNode.close();
+        if (!eb.isEmpty(sender.onButton1)) {
+            sender.onButton1();
+            sender.onButton1 = null;
+        }
+    }
+}
+
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchmove", function(event) {
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+}
+
+</onCreate>
+      <sizeRatio>0.583798882681564</sizeRatio>
+      <top>278</top>
+      <topRatio>0.36158940397351</topRatio>
+      <width>358</width>
+      <widthRatio>0.395580110497238</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel632">
+      <dockX>center</dockX>
+      <ee_LocalName>c_title</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>202326</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>14</fontSize>
+      <height>39</height>
+      <heightRatio>0.186602870813397</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>50</left>
+      <leftRatio>0.139664804469274</leftRatio>
+      <onCreate>sender.label.style.tableLayout = "fixed";
+sender.label.rows[0].cells[0].style.overflow = "hidden";
+sender.label.rows[0].cells[0].style.textOverflow = "ellipsis";
+sender.label.rows[0].cells[0].style.whiteSpace = "nowrap";
+</onCreate>
+      <sizeRatio>0.151750972762646</sizeRatio>
+      <text>删除发言</text>
+      <top>18</top>
+      <topRatio>0.0861244019138756</topRatio>
+      <width>257</width>
+      <widthRatio>0.717877094972067</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel633">
+      <backgroundColor>00C0C0</backgroundColor>
+      <cursor>move</cursor>
+      <dockX>fill</dockX>
+      <dockY>top</dockY>
+      <height>65</height>
+      <heightRatio>0.311004784688995</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <onCreate><![CDATA[sender.v_down = false;
+sender.style.backgroundColor = "rgba(255,255,255,0.01)";
+if ("ontouchstart" in window) {
+    sender.addEventListener("touchstart", function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.changedTouches[0].screenX;
+        sender.v_y = event.changedTouches[0].screenY;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchend", function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+    sender.addEventListener("touchmove", function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.changedTouches[0].screenX - sender.v_x;
+            var dy = event.changedTouches[0].screenY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.changedTouches[0].screenX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.changedTouches[0].screenY ;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    });
+} else {
+    sender.onpointerdown = function(event) {
+        var sender = event.target;
+        sender.v_down = true;
+        sender.v_x = event.clientX;
+        sender.v_y = event.clientY;
+        sender.setPointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointerup = function(event) {
+        var sender = event.target;
+        sender.v_down = false;
+        sender.releasePointerCapture(event.pointerId);
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+    sender.onpointermove = function(event) {
+        var sender = event.target;
+        if (sender.v_down) {
+            var dx = event.clientX - sender.v_x;
+            var dy = event.clientY - sender.v_y;
+            var rect = eb.getDivRect(sender.parentNode);
+            var rectP = eb.getDivRect(sender.parentNode.parentNode);
+            if (rect.x+dx<0) dx = null;
+            if (rect.x+dx+rect.w>=rectP.w) dx = null;
+            if (dx!=null) {
+                sender.v_x = event.clientX;
+                dx = rect.x+dx;
+            }
+            if (rect.y+dy<0) dy = null;
+            if (rect.y+dy+rect.h>=rectP.h) dy = null;
+            if (dy!=null) {
+                sender.v_y = event.clientY;
+                dy = rect.y+dy;
+            }
+            ee.setRect(sender.parentNode, dx, dy, null, null);
+        }
+        window.event? window.event.cancelBubble = true : event.stopPropagation();
+        event.returnValue = false;
+        return false;
+    }
+}
+
+
+
+
+]]></onCreate>
+      <sizeRatio>0.181564245810056</sizeRatio>
+      <top>0</top>
+      <width>358</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel634">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <ee_LocalName>c_btnCancel</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>'Segoe UI', Meiryo, system-ui, -apple-system, BlinkMacSystemFont, sans-serif</fontFamily>
+      <fontSize>12</fontSize>
+      <height>35</height>
+      <heightRatio>0.167464114832536</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>46</left>
+      <leftRatio>0.128491620111732</leftRatio>
+      <onClick>sender.parentNode.parentNode.close();
+if (!eb.isEmpty(sender.parentNode.onButton1)) {
+    sender.parentNode.onButton1();
+    sender.parentNode.onButton1 = null;
+}
+</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.277777777777778</sizeRatio>
+      <text>取消</text>
+      <top>155</top>
+      <topRatio>0.741626794258373</topRatio>
+      <width>126</width>
+      <widthRatio>0.35195530726257</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel635">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <ee_LocalName>c_btnOK</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>'Segoe UI', Meiryo, system-ui, -apple-system, BlinkMacSystemFont, sans-serif</fontFamily>
+      <fontSize>12</fontSize>
+      <height>35</height>
+      <heightRatio>0.167464114832536</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>195</left>
+      <leftRatio>0.544692737430168</leftRatio>
+      <onClick>sender.parentNode.parentNode.close();
+sender.parentNode.onComplete(ee.getEditText(ee.getControl("edit1")));</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    setTimeout(function() {
+        ee.setText(sender, s.text3);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    setTimeout(function() {
+        ee.setText(sender, s.text2);
+    }, 1000); 
+    ee.setTextColor(sender, s.tColor2);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.277777777777778</sizeRatio>
+      <text>确认</text>
+      <top>155</top>
+      <topRatio>0.741626794258373</topRatio>
+      <width>126</width>
+      <widthRatio>0.35195530726257</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel636">
+      <cursor>pointer</cursor>
+      <dockX>right</dockX>
+      <dockY>top</dockY>
+      <height>36</height>
+      <heightRatio>0.172248803827751</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>304</left>
+      <leftRatio>0.849162011173184</leftRatio>
+      <onClick>sender.parentNode.parentNode.close();</onClick>
+      <onCreate><![CDATA[ee.setText(sender,
+    "<svg viewBox=\"0 0 24 24\" style=\"font-size: 13px;height:1.5em;width:1.5em;margin:5px 8px 8px 5px;fill:rgba(80,80,80,1);vertical-align:middle;\">" + g5.icon.close + "</svg>"
+);
+sender.style.borderRadius = "50%";
+ee.setOnMouseEnter(sender, function(sender,event) {
+    sender.style.backgroundColor = "#dfeffa";
+});    
+ee.setOnMouseLeave(sender, function(sender,event) {
+    sender.style.backgroundColor = "";
+});
+]]></onCreate>
+      <outerRight>18</outerRight>
+      <outerTop>15</outerTop>
+      <sizeRatio>1</sizeRatio>
+      <top>15</top>
+      <topRatio>0.0717703349282297</topRatio>
+      <width>36</width>
+      <widthRatio>0.100558659217877</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel637">
+      <backgroundColor>F5F8FA</backgroundColor>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>fill</dockX>
+      <ee_LocalName>c_p1</ee_LocalName>
+      <height>66</height>
+      <heightRatio>0.315789473684211</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>10</left>
+      <leftRatio>0.0279329608938547</leftRatio>
+      <onCreate>sender.style.borderRadius = "4px";
+</onCreate>
+      <outerLeft>10</outerLeft>
+      <outerRight>10</outerRight>
+      <outerTop>10</outerTop>
+      <sizeRatio>0.195266272189349</sizeRatio>
+      <top>75</top>
+      <topRatio>0.358851674641148</topRatio>
+      <width>338</width>
+      <widthRatio>0.94413407821229</widthRatio>
+    </control>
+    <control type="Edit" pathname="/divRoot/panel112/panel630/panel637/edit1">
+      <backgroundSkin>empty</backgroundSkin>
+      <dockX>fill</dockX>
+      <ee_LocalName>c_edit</ee_LocalName>
+      <fontColor>808080</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <hAlign>left</hAlign>
+      <height>41</height>
+      <heightRatio>0.621212121212121</heightRatio>
+      <inputFont>微软雅黑</inputFont>
+      <inputFontSize>14</inputFontSize>
+      <layerVisible>false</layerVisible>
+      <left>15</left>
+      <leftRatio>0.0443786982248521</leftRatio>
+      <outerLeft>15</outerLeft>
+      <outerRight>15</outerRight>
+      <sizeRatio>0.133116883116883</sizeRatio>
+      <text>输入提示位置</text>
+      <top>25</top>
+      <topRatio>0.378787878787879</topRatio>
+      <width>308</width>
+      <widthRatio>0.911242603550296</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel637/panel641">
+      <backgroundColor>657786</backgroundColor>
+      <backgroundImgMode>fill</backgroundImgMode>
+      <bgColorEnabled>true</bgColorEnabled>
+      <dockX>fill</dockX>
+      <dockY>bottom</dockY>
+      <fontColor>808080</fontColor>
+      <fontFamily>黑体</fontFamily>
+      <fontSizeAuto>25</fontSizeAuto>
+      <hAlign>left</hAlign>
+      <height>2</height>
+      <heightRatio>0.0303030303030303</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>0</left>
+      <sizeRatio>0.00591715976331361</sizeRatio>
+      <top>64</top>
+      <topRatio>0.96969696969697</topRatio>
+      <width>338</width>
+      <widthRatio>1</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel112/panel630/panel637/panel631">
+      <dockX>fill</dockX>
+      <ee_LocalName>c_text</ee_LocalName>
+      <fontBold>true</fontBold>
+      <fontColor>657786</fontColor>
+      <fontFamily>微软雅黑</fontFamily>
+      <fontSize>12</fontSize>
+      <hAlign>left</hAlign>
+      <height>31</height>
+      <heightRatio>0.46969696969697</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>18</left>
+      <leftRatio>0.0532544378698225</leftRatio>
+      <outerLeft>18</outerLeft>
+      <outerRight>15</outerRight>
+      <sizeRatio>0.101639344262295</sizeRatio>
+      <text>输入字符串说明</text>
+      <top>0</top>
+      <width>305</width>
+      <widthRatio>0.902366863905325</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel2">
+      <backgroundColor>8ED0F9</backgroundColor>
+      <cursor>pointer</cursor>
+      <dockX>center</dockX>
+      <fontBold>true</fontBold>
+      <fontColor>1DA1F2</fontColor>
+      <fontFamily>'Segoe UI', Meiryo, system-ui, -apple-system, BlinkMacSystemFont, sans-serif</fontFamily>
+      <fontSize>12</fontSize>
+      <height>33</height>
+      <heightRatio>0.0437086092715232</heightRatio>
+      <layerVisible>false</layerVisible>
+      <left>354</left>
+      <leftRatio>0.388950276243094</leftRatio>
+      <onClick>g5.root.c_upload.c_file.blur();
+g5.root.c_upload.c_file.click();
+
+</onClick>
+      <onCreate>var text = ee.getText(sender);
+sender.v_style = [
+    new g5.BStyle("#ffffff","#e8f5fe","#d2ecfc",text,text,text,"#1da1f2","#1da1f2","#1da1f2","#1da1f2"),
+];
+sender.style.boxShadow = "2px 2px 4px #a0a0a0";
+
+sender.init = function(index) {
+    this.v_index = index;
+    this.style.backgroundColor = this.v_style[index].color1;
+    ee.setText(this, this.v_style[index].text1);
+    ee.setTextColor(this, this.v_style[index].tColor1);
+    if (this.v_style[index].bdColor=="") {
+        this.style.borderWidth = "0px";
+    } else {
+        this.style.boxSizing="border-box";
+        this.style.borderWidth = "1px";
+        this.style.borderColor = this.v_style[index].bdColor;
+        this.style.borderStyle = "solid";
+        eb.setDivRect(this.label.parentNode,-1,-1,null,null);
+    }
+    this.style.borderRadius = parseInt(eb.getDivRect(this).h/2) + "px";
+    if (!this.c_cover) {
+        this.c_cover = createPanel(this, "", "#00000001", 0, 0, 1, 1);
+        eb.setDock(this.c_cover,"fill","fill");
+    }
+}
+
+ee.setOnMouseEnter(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color2;
+    ee.setText(sender, s.text2);
+    ee.setTextColor(sender, s.tColor2);
+});
+ee.setOnMouseLeave(sender, function(sender,event) { 
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender, s.text1);
+    ee.setTextColor(sender, s.tColor1);
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color3;
+    ee.setText(sender,s.text3);
+    ee.setTextColor(sender, s.tColor3);
+}
+sender.eeMouseUp = function(sender,event,x,y) {                                                    s
+    var s =sender.v_style[sender.v_index];
+    if ("ontouchstart" in window) {
+        sender.style.backgroundColor = s.color1;
+        ee.setText(sender,s.text1);
+        ee.setTextColor(sender, s.tColor1);
+    } else {
+        sender.style.backgroundColor = s.color2;
+        ee.setText(sender,s.text2);
+        ee.setTextColor(sender, s.tColor2);
+    }
+}
+sender.eeOnClickCancel = function(sender,event) {
+    var s =sender.v_style[sender.v_index];
+    sender.style.backgroundColor = s.color1;
+    ee.setText(sender,s.text1);
+    ee.setTextColor(sender, s.tColor1);
+}
+eb.initMouseEvent(sender);
+
+sender.init(0);
+
+
+
+
+
+
+
+</onCreate>
+      <sizeRatio>0.165</sizeRatio>
+      <text>upload big file</text>
+      <top>33</top>
+      <topRatio>0.0437086092715232</topRatio>
+      <width>200</width>
+      <widthRatio>0.220994475138122</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel7">
+      <__U_blockSize type="int">1024</__U_blockSize>
+      <__U_multiSelect type="enum">true</__U_multiSelect>
+      <__U_onComplete-sender-worker type="jsMix" />
+      <__U_onNotSupportUpload-sender type="jsMix" />
+      <__U_onStatusChange-sender type="jsMix"><![CDATA[/*
+var s = "";
+for (var i = 0; i < sender.workers.length; i++) {
+    var w = sender.workers[i];
+    w.percent = parseInt(w.bytesSent/w.fileBlob.size*1000)/10 + "%";
+    s += 
+        w.status + "," +
+        w.bytesSent + "," +
+        w.percent + "," +
+        w.id + "," +
+        w.url + "<br/>";
+}
+
+ee.setText(ee.getControl("panel8"), s);
+*/
+g5.root.c_status.refresh(sender.workers);]]></__U_onStatusChange-sender>
+      <backgroundColor>008080</backgroundColor>
+      <cursor>pointer</cursor>
+      <dockX>center</dockX>
+      <ee_LocalName>c_upload</ee_LocalName>
+      <height>31</height>
+      <heightRatio>0.0410596026490066</heightRatio>
+      <layerName>s</layerName>
+      <layerVisible>false</layerVisible>
+      <left>422</left>
+      <leftRatio>0.464088397790055</leftRatio>
+      <onClick>if (event.target.tagName.toUpperCase() == "INPUT") return;
+sender.c_file.blur();
+sender.c_file.click();
+</onClick>
+      <onCreate><![CDATA[sender.style.borderRadius = "20%";
+
+ee.setOnMouseEnter(sender, function(sender,event) {
+    sender.style.backgroundColor = "#dfeffa";
+});    
+ee.setOnMouseLeave(sender, function(sender,event) {
+    sender.style.backgroundColor = "";
+});
+sender.eeMouseDown = function(sender,event,x,y) {
+    sender.style.backgroundColor = "#daeaf5";
+}
+sender.eeMouseUp = function(sender,event,x,y) {
+    if ("ontouchstart" in window) {
+        sender.style.backgroundColor = "";
+    } else {
+        sender.style.backgroundColor = "#dfeffa";
+    }
+}
+sender.eeOnClickCancel = function(sender,event) {
+    sender.style.backgroundColor = "";
+}
+eb.initMouseEvent(sender);
+
+
+
+
+//implementation
+sender.workers = new Array();
+sender.TWorker = function() {
+    this.id = "";
+    this.fileBlob = "";
+    this.url = "";
+    this.status = "new";
+    this.bytesSent = 0;
+    this.currentBlockSize = 0;
+}
+sender.v_currentIndex = 0;
+sender.v_timer = null;
+sender.v_status = "idle";
+sender.f_start = function() {
+    this.f_stop();
+    this.v_timer =  setInterval(this.timeFragment, 20);
+}
+sender.f_stop = function() {
+    if (!this.v_timer) return;
+    clearInterval(this.v_timer);
+    this.v_timer = null;
+}
+sender.f_setStatus = function(status) {
+    if (sender.v_status == status) return;
+    sender.v_status = status;
+    if (sender.onStatusChange) sender.onStatusChange(sender);
+}
+sender.f_complete = function(worker) {
+    for (var i=0; i<sender.workers.length; i++) {
+        if (sender.workers[i] != worker) continue;
+        sender.workers.splice(i,1);
+        if (sender.onStatusChange) sender.onStatusChange(sender);        
+        if (sender.onComplete) {
+            sender.onComplete(sender, worker);
+        }
+        break;
+    }
+}
+
+sender.timeFragment = function() {
+    if (sender.workers.length<=0) {
+        sender.f_stop();
+        return;
+    }
+    if (sender.v_status != "idle") return;
+    sender.v_currentIndex = (sender.v_currentIndex + 1) % sender.workers.length;
+    var w = sender.workers[sender.v_currentIndex];
+    if (w.id.length<=0) {
+        w.status = "start";
+        sender.f_setStatus("start");
+        sender.taskSet.status = "s";
+        sender.taskSet.fileSize = w.fileBlob.size;
+        sender.taskSet.fileName = w.fileBlob.name;
+        sender.taskSet();
+    } else {
+        w.currentBlockSize = Math.min(w.fileBlob.size - w.bytesSent, sender.blockSize*1024);
+        if (w.currentBlockSize<=0) {
+            sender.f_complete(w);
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (event) {
+            sender.taskSet.status = "p";
+            sender.taskSet.id = w.id;
+            sender.taskSet.data = event.target.result;
+            sender.taskSet();
+        }
+        w.status = "send";
+        sender.f_setStatus("send");
+        reader.readAsDataURL(w.fileBlob.slice(w.bytesSent, w.bytesSent + w.currentBlockSize));
+    }
+}
+
+var c = document.createElement("input");
+c.setAttribute("type", "file");
+c.setAttribute("accept", "*/*");
+c.setAttribute("style", "position:absolute;width:1px;height:1px;left:-200px;top:-200px;");
+if (sender.multiSelect == "true") {
+    c.setAttribute("multiple", "multiple");
+} else {
+    c.removeAttribute("multiple");
+}
+c.value = null;
+sender.insertBefore(c, sender.childNodes[0]);
+sender.c_file = c;
+
+c.addEventListener("change", function() {
+    if (window.File &amp;&amp; window.FileReader &amp;&amp; window.FileList &amp;&amp; window.Blob) {
+        for (var i = 0; i < sender.c_file.files.length; i++) {
+            var w = new sender.TWorker();
+            w.fileBlob = sender.c_file.files[i];
+            sender.workers.push(w);
+            sender.f_start();
+            if (sender.onStatusChange) sender.onStatusChange(sender);
+        }
+        sender.c_file.value = null;
+    } else {
+        if (sender.onNotSupportUpload) sender.onNotSupportUpload(sender);
+    }
+});
+
+]]></onCreate>
+      <sizeRatio>0.476923076923077</sizeRatio>
+      <taskSet><![CDATA[//status(s),fileSize,fileName >> id,url
+//status(p),id,data
+eio.appendString8(sender.taskSet.status);
+if (sender.taskSet.status == "s") {
+    eio.appendString8(sender.taskSet.fileSize + "");
+    eio.appendString8(sender.taskSet.fileName);
+} else if (sender.taskSet.status == "p") {
+    eio.appendString8(sender.taskSet.id);
+    eio.appendString32(sender.taskSet.data);
+}
+]]></taskSet>
+      <taskSetReturn>var w = sender.workers[sender.v_currentIndex];
+if (sender.taskSet.status == "s") {
+    w.id = eio.readString8();
+    w.url = eio.readString8();
+    w.status = "idle";
+} else if (sender.taskSet.status == "p") {
+    w.bytesSent += w.currentBlockSize;
+    w.status = "idle";
+}
+
+sender.f_setStatus("idle");
+
+</taskSetReturn>
+      <taskSetServer><![CDATA[var status = eio.readString8();
+if (status == "s") {
+    var fileSize = parseInt(eio.readString8());
+    var fileName = eio.readString8();
+    var newFileName = "c:\\www\\incoming\\" + fileName;
+    var id = es.getGuid();
+    es.globalMemory.set(id + "fileName", newFileName);
+    es.globalMemory.set(id + "fileSize", fileSize + "");
+    eio.appendString8(id);
+    eio.appendString8(newFileName);
+    es.fileDelete(newFileName);
+} else if (status == "p") {
+    var id = eio.readString8();
+    var newFileName = es.globalMemory.get(id + "fileName");
+    var fileSize = parseInt(es.globalMemory.get(id + "fileSize"));
+    var buff = eio.readString32();
+    var pos = buff.indexOf("base64,",0);
+    if (pos<0) return;
+    pos += "base64,".length;
+    buff = buff.substr(pos, buff.length - pos);
+    var size = es.saveBase64AsFileEx(newFileName, buff, true);
+    if (size >= fileSize) {
+        es.globalMemory.set(id + "fileName", "");
+        es.globalMemory.set(id + "fileSize", "");
+    }
+}
+return;
+
+
+
+var sql,sqlResult;  
+var getFileName = function(sn, sep) {
+    sn = parseInt(sn);
+    var f1 = (sn &amp; 0xFF000000) >> 24;
+    var f2 = (sn &amp; 0x00fff000) >> 12;
+    f1 = f1 ^ 0x59AE;
+    f2 = f2 ^ 0xA93;
+    sn = ((sn >> 7) | ((sn &amp; 0x7f)<<24)) ^ 0x5BC3A96A;
+    return "usrb" + sep + "usr" + f1 + sep + f2 + sep + "p" + sn + ".jpg";
+}
+
+//onUploadStart(): newFilePathName,newFileName
+var newFilePathName, newFileName;
+sql = "select next value for dbo.SEQImageSn as Sn";
+sqlResult = db.executeQuery("DB", sql);
+if (sqlResult == null) {
+    return;
+}
+db.read(sqlResult);
+var sn = db.getInt32(sqlResult, "Sn");
+newFileName = getFileName(sn, "/");
+newFilePathName = "c:\\www\\incoming\\"+ getFileName(sn, "\\");
+es.logCommon("upload test 1 file:" + newFilePathName);
+
+//implementation
+var buff = eio.readString32();
+var pos = buff.indexOf("base64,",0);
+if (pos<0) return;
+pos += "base64,".length;
+buff = buff.substr(pos, buff.length - pos);
+es.saveBase64AsFile(newFilePathName, buff);
+es.logCommon("upload test file:" + newFilePathName);
+
+
+eio.appendString8("T");
+eio.appendString16(newFileName);
+
+]]></taskSetServer>
+      <text>文件</text>
+      <top>71</top>
+      <topRatio>0.0940397350993377</topRatio>
+      <userProperty>//#P:blockSize|文件分段上传|1024|int||上传文件的分块大小，单位KB(1024bytes)
+//#P:multiSelect|文件分段上传|true|enum|true,false|是否允许一次选择多个文件
+//#P:onNotSupportUpload(sender)|文件分段上传||jsMix||不支持文件上传,参数sender:控件自身
+//#P:onStatusChange(sender)|文件分段上传||jsMix||状态发生了变化,参数sender:控件自身
+//#P:onComplete(sender,worker)|文件分段上传||jsMix||完成了一个任务，sender:控件自身,worker:任务
+
+//#P1:editFontColor|多行文字录入V2|404040|color||用户输入文字的字体颜色
+//#P1:editFontSize|多行文字录入V2|12pt|string||用户输入文字的大小
+//#P1:editMaxY|多行文字录入V2|300px|string||编辑框最大高度
+//#P1:onHeightChange(sender,oldH,newH)|多行文字录入V2||jsMix||由于用户的输入导致编辑框产生的高度变化。sender:触发事件的控件，oldH:旧的高度，newH:新的高度
+//#P1:onInputChange(sender,key,oldText,newText,oldHtml,newHtml)|多行文字录入V2||jsMix||由于用户的输入导致内容改变，返回false表示取消本次修改。sender:触发事件的控件，key:用户按键，oldText:旧的内容，newText:新的内容，oldHtml:旧内容html形式，newHtml:新内容html形式
+//#P1:onFocusChange(sender,isFocus)|多行文字录入V2||jsMix||焦点发生变化。sender:触发事件的控件，isFocus:是否触发了焦点
+//#P1:onCurPosChange(sender,oldPos,newPos)|多行文字录入V2||jsMix||光标位置发生变化。sender:触发事件的控件，oldPos:原来的光标位置；newPos:新的光标位置；
+
+</userProperty>
+      <width>65</width>
+      <widthRatio>0.0718232044198895</widthRatio>
+    </control>
+    <control type="Panel" pathname="/divRoot/panel5">
+      <backgroundColor>E0E0E0</backgroundColor>
+      <dockX>center</dockX>
+      <ee_LocalName>c_status</ee_LocalName>
+      <height>189</height>
+      <heightRatio>0.250331125827815</heightRatio>
+      <left>277</left>
+      <leftRatio>0.303867403314917</leftRatio>
+      <onCreate><![CDATA[sender.v_items = new Array();
+
+sender.showBytes = function(bytes) {
+    bytes = parseInt(bytes);
+    var len = (bytes+"").length;
+    if (len<=3) {
+        return bytes + "B";
+    }
+    var b = ""; bytes = bytes + "";
+    for (var i=0; i<bytes.length; i++) {
+        if (i<3) {
+            b += bytes.charAt(i);
+        } else {
+            b += "0";
+        }
+    }
+    b = parseInt(b);
+    var r;
+    if (len<=6) {
+        r = (b/1000) + "K";
+    } else if (len<=9) {
+        r = (b/1000000) + "M";
+    } else if (len<=12) {
+        r = (b/1000000000) + "G";
+    } else r = (b/1000000000000) + "T";
+    if (r.indexOf(".",0)>0) {
+        while (r.length < 5) {
+            r = r.substr(0, r.length - 1) + "0" + r.substr(r.length-1,1);
+        }
+    }
+    if (r.length == 2) {
+        r = r.substr(0, r.length - 1) + ".00" + r.substr(r.length-1,1);
+    } else if (r.length == 3) {
+        r = r.substr(0, r.length - 1) + ".0" + r.substr(r.length-1,1);
+    }
+    return r;
+}
+
+sender.v_timer = null;
+sender.f_start = function() {
+    if (this.v_timer) return;
+    this.f_stop();
+    this.v_timer =  setInterval(this.timeFragment, 20);
+}
+sender.f_stop = function() {
+    if (!this.v_timer) return;
+    clearInterval(this.v_timer);
+    this.v_timer = null;
+}
+
+sender.timeFragment = function() {
+    if (sender.v_workers) {
+        if (sender.v_workers.length<=0) {
+            sender.f_stop();
+            while (sender.v_items.length>sender.v_workers.length) {
+                ee.removeControl(sender.v_items[sender.v_items.length-1]);
+                sender.v_items.splice(sender.v_items.length-1, 1);
+            }
+            return;
+        }
+    }
+    while (sender.v_items.length<sender.v_workers.length) {
+        sender.appendItem();
+    }
+    while (sender.v_items.length>sender.v_workers.length) {
+        ee.removeControl(sender.v_items[sender.v_items.length-1]);
+        sender.v_items.splice(sender.v_items.length-1, 1);
+    }
+    for (var i=0; i<sender.v_workers.length; i++) {
+        var w = sender.v_workers[i];
+        var p = sender._getCurrentPercent(w);
+        eb.setDivRect(sender.v_items[i].c_p1,null,null,parseInt(sender.v_items[i].c_p1.v_w*p),null);
+        var s =
+            (parseInt(p * 1000)%10==0 ? parseInt(p * 1000)/10 + ".0%" : parseInt(p * 1000)/10 + "%") +
+            "(" + sender.showBytes(p*w.fileBlob.size) + "/" + sender.showBytes(w.fileBlob.size) + ")" +
+            " " + w.fileBlob.name;
+        sender.v_items[i].c_text.innerText = s;
+    }
+    ee.tiledV(sender, 5, 0, 0);
+    ee.tiledResizeV(sender,1);
+    
+}
+
+
+sender.refresh = function(workers) {
+    if (workers.length>0) sender.f_start();
+    sender.v_workers = workers;
+    for (var i=0; i<workers.length; i++) {
+        var w = workers[i];
+        if (eb.isEmpty(w.startPercent)) {
+            w.startPercent = 0;
+            w.endPercent = 0;
+            w.startBytes = 0;
+            w.endBytes = 0;
+            w.totalTime = 0;
+            w.startTime = new Date();
+        }
+        w.percent = w.bytesSent/w.fileBlob.size;
+        if (w.percent>=1) {
+            w.startPercent = sender._getCurrentPercent(w);
+            w.endPercent = w.percent;
+            w.startBytes = w.startPercent * w.fileBlob.size;
+            w.endBytes = w.percent * w.fileBlob.size;
+            w.totalTime = 200;
+            w.startTime = (new Date()).getTime();
+        } else if (w.percent!=w.endPercent) {
+            w.startPercent = sender._getCurrentPercent(w);
+            w.endPercent = w.percent;
+            w.startBytes = w.startPercent * w.fileBlob.size;
+            w.endBytes = w.percent * w.fileBlob.size;
+            w.totalTime = (new Date()).getTime() - w.startTime;
+            w.startTime = (new Date()).getTime();
+        }
+    }
+}
+
+sender._getCurrentPercent = function(w) {
+    if (w.endPercent == 0) return 0;
+    if (w.totalTime == 0) return w.percent;
+    var p = ((new Date()).getTime() - w.startTime) / w.totalTime * (w.endPercent - w.startPercent) + w.startPercent;
+    p = Math.max(p, w.startPercent);
+    p = Math.min(p, w.endPercent);
+    return p;
+}
+
+sender.appendItem = function() {
+    var w = eb.getDivRectSetting(sender).w;
+    var c,root,cx=0;
+
+    //root
+    root = createPanel(sender, sender.id+"_root"+sender.v_items.length, "f0f3f8", 0, 0, w, 39);
+    root.style.borderRadius = "5px";
+    root.style.borderWidth = "1px";
+    root.style.borderColor = "rgb(100,180,190)";
+    root.style.borderStyle = "solid";
+    root.style.boxSizing = "border-box";
+    sender.v_items.push(root);
+    
+    //progress letter
+    cx+=5;
+    c = createPanel(root, root.id+"_txt1", "", 10, 5, w-20, 32);
+    c.style.fontFamily = "'Segoe UI', Meiryo, system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+    c.style.fontSize = "12pt";
+    c.style.color = "#000000";
+    c.style.whiteSpace = "nowrap";
+    c.style.cursor="pointer";
+    c.innerHTML = "<div style='vertical-align:text-top;text-overflow:ellipsis;overflow:hidden;display:inline-block;max-width:"+(w-20)+"px'>...</div>";
+    root.c_text = c.childNodes[0];
+
+    //progress bar
+    c = createPanel(root, root.id+"_p1", "#e0e0f0", 0, 32, w, 7);
+    c = createPanel(c, root.id+"_p2", "rgb(29,161,242)", 0, 0, 1, 7);
+    root.c_p1 = c;
+    root.c_p1.v_w = w;
+}
+
+
+]]></onCreate>
+      <sizeRatio>0.532394366197183</sizeRatio>
+      <top>108</top>
+      <topRatio>0.143046357615894</topRatio>
+      <width>355</width>
+      <widthRatio>0.392265193370166</widthRatio>
+    </control>
+  </controls>
+  <taskSet count="1">
+    <taskSetItem name="uploadImage">
+      <script1>//data,controlName,fileName,onComplete
+//newFileName
+ 
+eio.appendString16(uploadImage.controlName);
+eio.appendString16(uploadImage.fileName);
+eio.appendString32(uploadImage.data);</script1>
+      <script2><![CDATA[var controlName = eio.readString16();
+var userFileName = eio.readString16();
+
+var newFilePathName, newFileName;
+newFileName = "usrb/" + userFileName;
+newFilePathName = "c:\\www\\incoming\\usrb\\"+ userFileName;
+
+//implementation
+var buff = eio.readString32();
+var pos = buff.indexOf("base64,",0);
+if (pos<0) return;
+pos += "base64,".length;
+buff = buff.substr(pos, buff.length - pos);
+es.saveBase64AsFile(newFilePathName, buff);
+es.logCommon("upload test file:" + newFilePathName);
+
+eio.appendString8("T");
+eio.appendString16(newFileName);
+
+]]></script2>
+      <script3>if (eio.readString8()!="T") {
+    return;
+}
+
+uploadImage.newFileName = eio.readString16();  
+
+if (!eb.isEmpty(uploadImage.onComplete)) {
+    uploadImage.onComplete(uploadImage.newFileName);
+    uploadImage.onComplete = null;
+}</script3>
+    </taskSetItem>
+  </taskSet>
+  <gridLines count="0" />
+  <g5Items count="4">
+    <item name="BStyle" type="20">
+      <varValue />
+      <functionParam>color1,color2,color3,text1,text2,text3,tColor1,tColor2,tColor3,bdColor</functionParam>
+      <functionCode>this.color1 = color1;
+this.color2 = color2
+this.color3 = color3;
+this.text1 = text1;
+this.text2 = text2;
+this.text3 = text3;
+this.tColor1 = tColor1;
+this.tColor2 = tColor2;
+this.tColor3 = tColor3;
+this.bdColor = bdColor;</functionCode>
+    </item>
+    <item name="icon" type="10">
+      <varValue><![CDATA[{
+heart1: "<g><path d=\"M12 21.638h-.014C9.403 21.59 1.95 14.856 1.95 8.478c0-3.064 2.525-5.754 5.403-5.754 2.29 0 3.83 1.58 4.646 2.73.814-1.148 2.354-2.73 4.645-2.73 2.88 0 5.404 2.69 5.404 5.755 0 6.376-7.454 13.11-10.037 13.157H12zM7.354 4.225c-2.08 0-3.903 1.988-3.903 4.255 0 5.74 7.034 11.596 8.55 11.658 1.518-.062 8.55-5.917 8.55-11.658 0-2.267-1.823-4.255-3.903-4.255-2.528 0-3.94 2.936-3.952 2.965-.23.562-1.156.562-1.387 0-.014-.03-1.425-2.965-3.954-2.965z\"></path></g>",
+heart2: "<g><path d=\"M12 21.638h-.014C9.403 21.59 1.95 14.856 1.95 8.478c0-3.064 2.525-5.754 5.403-5.754 2.29 0 3.83 1.58 4.646 2.73.814-1.148 2.354-2.73 4.645-2.73 2.88 0 5.404 2.69 5.404 5.755 0 6.376-7.454 13.11-10.037 13.157H12z\"></path></g>",
+unlike: "<g><path d=\"M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z\"></path></g>",
+forward: "<g><path d=\"M23.77 15.67c-.292-.293-.767-.293-1.06 0l-2.22 2.22V7.65c0-2.068-1.683-3.75-3.75-3.75h-5.85c-.414 0-.75.336-.75.75s.336.75.75.75h5.85c1.24 0 2.25 1.01 2.25 2.25v10.24l-2.22-2.22c-.293-.293-.768-.293-1.06 0s-.294.768 0 1.06l3.5 3.5c.145.147.337.22.53.22s.383-.072.53-.22l3.5-3.5c.294-.292.294-.767 0-1.06zm-10.66 3.28H7.26c-1.24 0-2.25-1.01-2.25-2.25V6.46l2.22 2.22c.148.147.34.22.532.22s.384-.073.53-.22c.293-.293.293-.768 0-1.06l-3.5-3.5c-.293-.294-.768-.294-1.06 0l-3.5 3.5c-.294.292-.294.767 0 1.06s.767.293 1.06 0l2.22-2.22V16.7c0 2.068 1.683 3.75 3.75 3.75h5.85c.414 0 .75-.336.75-.75s-.337-.75-.75-.75z\"></path></g>",
+trash: "<g><path d=\"M20.746 5.236h-3.75V4.25c0-1.24-1.01-2.25-2.25-2.25h-5.5c-1.24 0-2.25 1.01-2.25 2.25v.986h-3.75c-.414 0-.75.336-.75.75s.336.75.75.75h.368l1.583 13.262c.216 1.193 1.31 2.027 2.658 2.027h8.282c1.35 0 2.442-.834 2.664-2.072l1.577-13.217h.368c.414 0 .75-.336.75-.75s-.335-.75-.75-.75zM8.496 4.25c0-.413.337-.75.75-.75h5.5c.413 0 .75.337.75.75v.986h-7V4.25zm8.822 15.48c-.1.55-.664.795-1.18.795H7.854c-.517 0-1.083-.246-1.175-.75L5.126 6.735h13.74L17.32 19.732z\"></path><path d=\"M10 17.75c.414 0 .75-.336.75-.75v-7c0-.414-.336-.75-.75-.75s-.75.336-.75.75v7c0 .414.336.75.75.75zm4 0c.414 0 .75-.336.75-.75v-7c0-.414-.336-.75-.75-.75s-.75.336-.75.75v7c0 .414.336.75.75.75z\"></path></g>",
+pin: "<g><path d=\"M20.472 14.738c-.388-1.808-2.24-3.517-3.908-4.246l-.474-4.307 1.344-2.016c.258-.387.28-.88.062-1.286-.218-.406-.64-.66-1.102-.66H7.54c-.46 0-.884.254-1.1.66-.22.407-.197.9.06 1.284l1.35 2.025-.42 4.3c-1.667.732-3.515 2.44-3.896 4.222-.066.267-.043.672.222 1.01.14.178.46.474 1.06.474h3.858l2.638 6.1c.12.273.39.45.688.45s.57-.177.688-.45l2.638-6.1h3.86c.6 0 .92-.297 1.058-.474.265-.34.288-.745.228-.988zM12 20.11l-1.692-3.912h3.384L12 20.11zm-6.896-5.413c.456-1.166 1.904-2.506 3.265-2.96l.46-.153.566-5.777-1.39-2.082h7.922l-1.39 2.08.637 5.78.456.153c1.355.45 2.796 1.78 3.264 2.96H5.104z\"></path></g>",
+bookMark: "<g><path d=\"M23.074 3.35H20.65V.927c0-.414-.337-.75-.75-.75s-.75.336-.75.75V3.35h-2.426c-.414 0-.75.337-.75.75s.336.75.75.75h2.425v2.426c0 .414.335.75.75.75s.75-.336.75-.75V4.85h2.424c.414 0 .75-.335.75-.75s-.336-.75-.75-.75zM19.9 10.744c-.415 0-.75.336-.75.75v9.782l-6.71-4.883c-.13-.095-.285-.143-.44-.143s-.31.048-.44.144l-6.71 4.883V5.6c0-.412.337-.75.75-.75h6.902c.414 0 .75-.335.75-.75s-.336-.75-.75-.75h-6.9c-1.242 0-2.25 1.01-2.25 2.25v17.15c0 .282.157.54.41.668.25.13.553.104.78-.062L12 17.928l7.458 5.43c.13.094.286.143.44.143.117 0 .234-.026.34-.08.252-.13.41-.387.41-.67V11.495c0-.414-.335-.75-.75-.75z\"></path></g>",
+back: "<g><path d=\"M20 11H7.414l4.293-4.293c.39-.39.39-1.023 0-1.414s-1.023-.39-1.414 0l-6 6c-.39.39-.39 1.023 0 1.414l6 6c.195.195.45.293.707.293s.512-.098.707-.293c.39-.39.39-1.023 0-1.414L7.414 13H20c.553 0 1-.447 1-1s-.447-1-1-1z\"></path></g>",
+youtube: "<g><path d=\"M1995 3219 c-231 -3 -472 -9 -535 -13 -203 -13 -428 -36 -501 -51 -151 -32 -305 -145 -372 -272 -77 -149 -110 -450 -110 -1028 0 -559 32 -879 101 -1025 60 -125 232 -254 379 -285 219 -46 663 -65 1483 -65 995 0 1443 26 1609 93 184 74 290 205 331 408 83 407 82 1318 -1 1733 -27 134 -65 213 -139 290 -68 71 -145 117 -235 139 -240 60 -1028 90 -2010 76z m618 -1084 c251 -154 456 -282 456 -285 0 -4 -774 -483 -946 -586 l-43 -25 0 611 0 611 39 -23 c21 -13 244 -149 494 -303z\"/></g>",
+dot3: "<g><circle cx='5' cy='12' r='2'></circle><circle cx='12' cy='12' r='2'></circle><circle cx='19' cy='12' r='2'></circle></g>",
+mute: "<g><path d=\"M1.75 22.354c-.192 0-.384-.073-.53-.22-.293-.293-.293-.768 0-1.06L20.395 1.898c.293-.294.768-.294 1.06 0s.294.767 0 1.06L2.28 22.135c-.146.146-.338.22-.53.22zm1.716-5.577c-.134 0-.27-.036-.392-.11-.67-.413-1.07-1.13-1.07-1.917v-5.5c0-1.24 1.01-2.25 2.25-2.25H6.74l7.047-5.588c.225-.18.533-.215.792-.087.258.125.423.387.423.675v3.28c0 .415-.336.75-.75.75s-.75-.335-.75-.75V3.553L7.47 8.338c-.134.104-.298.162-.467.162h-2.75c-.413 0-.75.337-.75.75v5.5c0 .263.134.5.356.64.353.216.462.678.245 1.03-.14.23-.387.357-.64.357zm10.787 5.973c-.166 0-.33-.055-.466-.162l-4.795-3.803c-.325-.258-.38-.73-.122-1.054.258-.322.73-.38 1.054-.12l3.58 2.838v-7.013c0-.414.335-.75.75-.75s.75.336.75.75V22c0 .288-.166.55-.425.675-.104.05-.216.075-.327.075z\"></path></g>",
+homePage: "<g><path d=\"M22.58 7.35L12.475 1.897c-.297-.16-.654-.16-.95 0L1.425 7.35c-.486.264-.667.87-.405 1.356.18.335.525.525.88.525.16 0 .324-.038.475-.12l.734-.396 1.59 11.25c.216 1.214 1.31 2.062 2.66 2.062h9.282c1.35 0 2.444-.848 2.662-2.088l1.588-11.225.737.398c.485.263 1.092.082 1.354-.404.263-.486.08-1.093-.404-1.355zM12 15.435c-1.795 0-3.25-1.455-3.25-3.25s1.455-3.25 3.25-3.25 3.25 1.455 3.25 3.25-1.455 3.25-3.25 3.25z\"></path></g>",
+menu: "<g><path d=\"M19.98 1.775H4.02c-1.24 0-2.25 1.01-2.25 2.25v15.95c0 1.24 1.01 2.25 2.25 2.25h15.96c1.24 0 2.25-1.01 2.25-2.25V4.025c0-1.24-1.01-2.25-2.25-2.25zm.75 18.2c0 .42-.34.75-.75.75H4.02c-.41 0-.75-.33-.75-.75v-9.48h17.46v9.48zm0-10.23H3.27v-5.72c0-.42.34-.75.75-.75h15.96c.41 0 .75.33.75.75v5.72z\"></path><path d=\"M8.96 6.515v.09c0 .95-.78 1.72-1.73 1.72h-.08c-.95 0-1.73-.77-1.73-1.72v-.09c0-.95.78-1.73 1.73-1.73h.08c.95 0 1.73.78 1.73 1.73zm9.54.04c0 .42-.34.75-.75.75h-6.39c-.41 0-.75-.33-.75-.75 0-.41.34-.75.75-.75h6.39c.41 0 .75.34.75.75zm-9.54 7.17v.09c0 .95-.78 1.73-1.73 1.73h-.08c-.95 0-1.73-.78-1.73-1.73v-.09c0-.95.78-1.72 1.73-1.72h.08c.95 0 1.73.77 1.73 1.72zm9.54.05c0 .41-.34.75-.75.75h-6.39c-.41 0-.75-.34-.75-.75 0-.42.34-.75.75-.75h6.39c.41 0 .75.33.75.75zm0 3.6c0 .42-.34.75-.75.75h-6.39c-.41 0-.75-.33-.75-.75 0-.41.34-.75.75-.75h6.39c.41 0 .75.34.75.75z\"></path></g>",
+speaker: "<g transform='translate(0.000000,300.000000) scale(0.100000,-0.12000)' stroke='none'> <path d='M1954 2476 c-37 -16 -64 -51 -64 -84 0 -51 27 -78 124 -126 222 -108 379 -295 448 -533 20 -67 23 -100 22 -238 0 -152 -2 -165 -32 -255 -78 -235 -230 -404 -463 -514 -76 -36 -99 -61 -99 -107 0 -50 49 -99 101 -99 11 0 49 14 86 30 211 96 412 295 509 505 66 144 86 233 91 410 6 184 -11 292 -66 430 -96 239 -288 445 -513 549 -96 45 -107 47 -144 32z'/> <path d='M1185 2215 l-260 -153 0 -562 0 -562 260 -154 c143 -84 270 -154 283 -154 33 0 76 25 98 57 18 27 19 61 22 797 2 752 2 770 -18 810 -21 45 -64 76 -102 75 -12 0 -140 -70 -283 -154z'/> <path d='M1812 2036 c-38 -18 -56 -57 -48 -105 7 -46 27 -65 96 -90 80 -29 151 -95 192 -179 30 -60 33 -75 33 -157 0 -82 -3 -97 -32 -156 -40 -81 -103 -141 -188 -180 -73 -33 -105 -68 -105 -115 0 -39 39 -90 75 -96 33 -7 127 26 190 66 76 49 122 93 164 155 157 235 130 520 -69 722 -111 113 -235 167 -308 135z'/> <path d='M384 1951 c-66 -40 -64 -27 -64 -444 0 -407 2 -420 53 -449 15 -9 85 -15 215 -18 l192 -5 0 468 0 467 -182 0 c-163 0 -187 -2 -214 -19z'/> </g>",
+close: "<g><path d=\"M13.414 12l5.793-5.793c.39-.39.39-1.023 0-1.414s-1.023-.39-1.414 0L12 10.586 6.207 4.793c-.39-.39-1.023-.39-1.414 0s-.39 1.023 0 1.414L10.586 12l-5.793 5.793c-.39.39-.39 1.023 0 1.414.195.195.45.293.707.293s.512-.098.707-.293L12 13.414l5.793 5.793c.195.195.45.293.707.293s.512-.098.707-.293c.39-.39.39-1.023 0-1.414L13.414 12z\"></path></g>",
+end:""
+}]]></varValue>
+      <functionParam />
+      <functionCode />
+    </item>
+    <item name="writeLog" type="20">
+      <varValue />
+      <functionParam>text, status</functionParam>
+      <functionCode><![CDATA[if (eb.isEmpty(status)) status = false;
+ee.setVisible(ee.getControl("panel288"), true);
+if (g5.isMobile) {
+    ee.setRect(ee.getControl("panel288"), 0,null,null,null);
+}
+if (status) {
+    ee.setText(ee.getControl("panel113"),text);
+    return;
+}
+if (!g5.lastLogTime) g5.lastLogTime = new Date().getTime();
+var c = ee.getControl("panel37");
+c.setText(ee.getText(c) + "<br/>" + text + "(" + ((new Date().getTime())-g5.lastLogTime) + "ms)");
+g5.lastLogTime = new Date().getTime();
+eb.processDock();
+
+]]></functionCode>
+    </item>
+    <item name="root" type="10">
+      <varValue>ee.getControl("divRoot");</varValue>
+      <functionParam />
+      <functionCode />
+    </item>
+  </g5Items>
+</page>

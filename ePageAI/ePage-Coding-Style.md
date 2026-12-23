@@ -119,7 +119,7 @@ sender.style.borderRadius = "40px";
 
 ## 5. 当前首页的例外
 
-首页的 `g5.homeControl(name)` 通过浏览器元素 ID 查找控件。当前首页只有 `explore` 已把点击逻辑放进控件自己的 `onClick`。导航、活动卡片和弹窗等仍有通过 `g5.bindHomeAction` 集中绑定的代码。后续迁移某个控件时，同时移除旧绑定，防止覆盖或重复执行。
+首页的 `g5.homeControl(name)` 通过浏览器元素 ID 查找控件。当前首页的 `explore`、`upcoming` 和 `past` 已使用控件自己的 `onClick`。动态活动卡片在 `g5.createEventCard` 中为克隆实例绑定事件。导航和弹窗等仍有通过 `g5.bindHomeAction` 集中绑定的代码。后续迁移某个控件时，同时移除旧绑定，防止覆盖或重复执行。
 
 首页还有脚本接管布局和动态创建联系表单的代码。Studio 画布可能与浏览器显示不同。维护时分别检查控件树和运行效果。
 

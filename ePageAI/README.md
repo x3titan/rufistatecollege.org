@@ -4,6 +4,12 @@
 
 ## 学习索引
 
+### 从数据库动态生成活动卡片
+
+见 [首页](../rufiWebsite/main/page.xml) 的 `loadPublicEvents` 事务集和 `g5.initEventCards`。Script 1 写入请求标记，Script 2 读取标记，通过 `db.executeQuery("DB", sql)` 执行固定查询，先发送成功标记，再用 `eio.appendDataSet` 指定列顺序。Script 3 读成功标记后才调用 `eio.readDataSet()`。用 `data.rowCount` 遍历行，`data.getData(列, 行)` 从零计数。变更列顺序时同步更新 `g5.receiveEvents`。
+
+Studio 中只保留一个 `/divRoot/events/eventTemplate`。运行时 `g5.createEventCard` 克隆该 Panel 对应的 DOM，替换根 ID，移除子控件的重复 ID，用 `textContent` 填充字段。DOM 克隆不会复制 ePage 事件，实例单独绑定点击与键盘动作。详情来自同一行数据。真实首页已在 Chrome 11 种视口宽度核对六条数据库记录、标签切换和详情。空列表与追加卡片仅在浏览器内模拟。
+
 - [ePage 页面编程规范](ePage-Coding-Style.md) 汇总本项目的控件事件、样式归属、g5 函数组织、首页例外和检查清单。
 
 ### ePage 原生 g5 页面函数

@@ -1,5 +1,14 @@
 # RUFI State College 网站
 
+## 首页活动数据
+
+首页通过 ePage 连接 `DB` 查询 `RUFI.dbo.Events`。[首次建表脚本](001-events.sql) 仅在表不存在时建表并导入六条 2026 年示例，重复运行不会重置数据。
+
+- `StartsAt`、`EndsAt` 按 State College 当地时间填写。首页按 SQL Server 本地时间判断，过了结束时间即归入 Past events。未填结束时间时按开始时间判断。
+- 仅显示本年度、`IsPublished=1` 的记录，按开始时间和编号升序排列。单次最多读取 1000 条。数据库修改后刷新首页即可读取新内容。
+- `IsSample=1` 表示示例。真实活动使用 `IsSample=0`。停止展示时将 `IsPublished` 改为 0。
+- 卡片显示 `Title`、时间和 `Location`。详情使用 `Description`，地图链接由地点生成。
+
 ## 所属机构与素材来源
 
 项目负责人确认，本站是 [RUF 官网](https://ruf.org/) 体系下的本地子站，使用独立域名。品牌和机构介绍优先参考官网及 [About RUF](https://ruf.org/about/)。

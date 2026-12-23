@@ -4,7 +4,7 @@
 
 - 域名和 HTTPS 已上线。入口为 `rufiWebsite/main/`，页面访问路径为 `/rufiWebsite/目录名/子目录名`，保留大小写和层级。
 - 项目文档放在 `doc/`，域名和访问示例见 [项目说明](doc/README.md)。
-- ePage 学习记录放在 `ePageAI/`，开发前参考 [ePage 开发指南](ePageAI/ePage-AGENTS.md)。
+- ePage 学习记录放在 `ePageAI/`，开发前参考 [ePage 页面编程规范](ePageAI/ePage-Coding-Style.md) 和 [ePage 开发指南](ePageAI/ePage-AGENTS.md)。
 - 每学到一项 ePage 新知识或发现典型范例，立即在 `ePageAI/` 新增或更新笔记，注明来源、用法和验证状态。新建笔记时同步更新 `ePageAI/README.md` 索引。
 
 - 网站版本直接发布到 rufiWebsite/main，两个域名默认使用该页面，无需另设 preview。

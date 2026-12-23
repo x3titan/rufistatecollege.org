@@ -4,6 +4,8 @@
 
 ## 学习索引
 
+- [ePage 页面编程规范](ePage-Coding-Style.md) 汇总本项目的控件事件、样式归属、g5 函数组织、首页例外和检查清单。
+
 ### ePage 原生 g5 页面函数
 
 在 login/page.xml 中，控件通过 `g5.initButtonV3(sender, ...)` 调用页面函数。`g5Items` 下的 `item` 以 name 命名，type="10" 为变量，使用 varValue，type="20" 为函数，使用 functionParam（逗号分隔的形参）和 functionCode（函数体）。增删项目时同步更新 count。

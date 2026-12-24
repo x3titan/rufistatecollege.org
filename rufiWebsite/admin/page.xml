@@ -1,48 +1,48 @@
 <page>
   <controls count="12">
 <control type="DivRoot" pathname="/divRoot">
-<left>0</left><top>0</top><width>1100</width><height>900</height>
-<onCreate>g5.adminStyles(sender);</onCreate><onControlLoad>g5.initAdmin();</onControlLoad><pageHead><![CDATA[<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">]]></pageHead>
+<height>900</height><left>0</left><onControlLoad>g5.initAdmin();</onControlLoad><onCreate>g5.adminStyles(sender);</onCreate>
+<pageHead><![CDATA[<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">]]></pageHead><top>0</top><width>1100</width>
 </control>
 <control type="Panel" pathname="/divRoot/brand">
-<left>30</left><top>15</top><width>400</width><height>60</height>
-<text>RUFI State College</text>
+<height>60</height><left>30</left><text>RUFI State College</text><top>15</top>
+<width>400</width>
 </control>
 <control type="Panel" pathname="/divRoot/identity">
-<left>30</left><top>80</top><width>400</width><height>35</height>
+<height>35</height><left>30</left><top>80</top><width>400</width>
 
 </control>
 <control type="Panel" pathname="/divRoot/menu">
-<left>30</left><top>120</top><width>1010</width><height>60</height>
+<height>60</height><left>30</left><top>120</top><width>1010</width>
 
 </control>
 <control type="Panel" pathname="/divRoot/menu/events">
-<left>0</left><top>0</top><width>180</width><height>52</height>
-<text>Events</text><onClick>g5.adminGo("events");</onClick>
+<height>52</height><left>0</left><onClick>g5.adminGo("events");</onClick><text>Events</text>
+<top>0</top><width>180</width>
 </control>
 <control type="Panel" pathname="/divRoot/menu/admins">
-<left>185</left><top>0</top><width>180</width><height>52</height>
-<text>Administrators</text><onClick>g5.adminGo("admins");</onClick>
+<height>52</height><left>185</left><onClick>g5.adminGo("admins");</onClick><text>Administrators</text>
+<top>0</top><width>180</width>
 </control>
-<control type="Panel" pathname="/divRoot/menu/volunteers"><left>350</left><top>0</top><width>160</width><height>52</height><text>Volunteers</text><onClick>g5.loadVolunteers();</onClick></control>
+<control type="Panel" pathname="/divRoot/menu/volunteers"><height>52</height><left>350</left><onClick>g5.loadVolunteers();</onClick><text>Volunteers</text><top>0</top><width>160</width></control>
 <control type="Panel" pathname="/divRoot/menu/logs">
-<left>370</left><top>0</top><width>180</width><height>52</height>
-<text>Activity log</text><onClick>g5.adminGo("logs");</onClick>
+<height>52</height><left>370</left><onClick>g5.adminGo("logs");</onClick><text>Activity log</text>
+<top>0</top><width>180</width>
 </control>
 <control type="Panel" pathname="/divRoot/menu/account">
-<left>555</left><top>0</top><width>180</width><height>52</height>
-<text>My password</text><onClick>g5.adminGo("account");</onClick>
+<height>52</height><left>555</left><onClick>g5.adminGo("account");</onClick><text>My password</text>
+<top>0</top><width>180</width>
 </control>
 <control type="Panel" pathname="/divRoot/menu/logout">
-<left>740</left><top>0</top><width>180</width><height>52</height>
-<text>Sign out</text><onClick>g5.adminGo("logout");</onClick>
+<height>52</height><left>740</left><onClick>g5.adminGo("logout");</onClick><text>Sign out</text>
+<top>0</top><width>180</width>
 </control>
 <control type="Panel" pathname="/divRoot/message">
-<left>30</left><top>185</top><width>950</width><height>45</height>
-<text>Loading…</text>
+<height>45</height><left>30</left><text>Loading…</text><top>185</top>
+<width>950</width>
 </control>
 <control type="Panel" pathname="/divRoot/workspace">
-<left>30</left><top>240</top><width>1010</width><height>640</height>
+<height>640</height><left>30</left><top>240</top><width>1010</width>
 
 </control>
 </controls>

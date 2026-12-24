@@ -2214,9 +2214,9 @@ sender.processUserName = function() {
       <sizeRatio>0.257425742574257</sizeRatio>
       <top>15</top>
       <topRatio>0.283018867924528</topRatio>
-      <v_color1>FFC0C0</v_color1>
-      <v_Str>as223</v_Str>
       <vAlign>top</vAlign>
+      <v_Str>as223</v_Str>
+      <v_color1>FFC0C0</v_color1>
       <width>101</width>
       <widthRatio>0.200795228628231</widthRatio>
     </control>
@@ -19308,9 +19308,9 @@ sender.processUserName = function() {
       <sizeRatio>0.257425742574257</sizeRatio>
       <top>15</top>
       <topRatio>0.136363636363636</topRatio>
-      <v_color1>FFC0C0</v_color1>
-      <v_Str>as223</v_Str>
       <vAlign>top</vAlign>
+      <v_Str>as223</v_Str>
+      <v_color1>FFC0C0</v_color1>
       <width>101</width>
       <widthRatio>0.187037037037037</widthRatio>
     </control>
@@ -29982,9 +29982,9 @@ sender.processUserName = function() {
       <sizeRatio>0.257425742574257</sizeRatio>
       <top>15</top>
       <topRatio>0.112781954887218</topRatio>
-      <v_color1>FFC0C0</v_color1>
-      <v_Str>as223</v_Str>
       <vAlign>top</vAlign>
+      <v_Str>as223</v_Str>
+      <v_color1>FFC0C0</v_color1>
       <width>101</width>
       <widthRatio>0.214437367303609</widthRatio>
     </control>

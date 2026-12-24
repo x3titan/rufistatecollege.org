@@ -1,5 +1,7 @@
 # RUFI State College 项目约定
 
+- `page.xml` 中每个 `control` 的直接子字段按字段名字母顺序排列，保持控件顺序和字段内容不变。
+
 - HTTPS 运行目录为 `D:\core\www\eServerHttps`。排查线上问题时按 [eServer 日志说明](ePageAI/eServer-Logs.md) 查询相应分类，并按站点和时间核对。
 
 - 修改 HTTPS 实例的 `D:\core\www\eServerHttps\config.xml` 中的 `virtualUrl` 映射后，需要重启同目录的 `eServer.exe` 才能生效。重启后核对目标页面和原首页，不能只看 HTTP 状态码。

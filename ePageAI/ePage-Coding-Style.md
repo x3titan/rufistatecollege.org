@@ -48,7 +48,7 @@ ee.getControl("events").scrollIntoView();
 ```
 
 - 使用 `sender` 操作当前实例。访问其他控件时优先使用 `ee.getControl("控件名")`。
-- 同一点击动作只绑定一次。键盘激活可通过 `sender.click()` 复用点击逻辑。用 Panel 作为按钮时，同时提供按钮角色、键盘焦点以及回车和空格键操作。
+- 同一点击动作只绑定一次。用 Panel 作为按钮时，同时提供按钮角色、键盘焦点以及回车和空格键操作。触屏分支的 `ee.setOnClick` 不监听 DOM click，键盘操作不能一概依赖 `sender.click()`。可将共同动作提取到 g5，参考[引擎源码笔记](eengine.md)。
 - 首页的 `prepareHomeControls()` 会清除未标记控件的内联样式。`data-local-style` 是本页用于保留样式的标记。其他页面如无此清理逻辑，可省略它。
 - 示例适用于随页面常驻的控件。反复创建的控件要避免重复注册窗口事件，并在销毁时移除监听。
 

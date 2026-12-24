@@ -4,6 +4,22 @@
 
 ## 学习索引
 
+活动图片的实际上传范例见 `admin/page.xml` 中的 `eventImage` 事务集。Script 1 用 String32 传 JSON，Script 2 先经数据库验证会话并分配序号，再用 `es.saveBase64AsFile` 写入指定 JPEG，最后通过数据库确认关联。已在本机实际验证自动创建父目录及虚拟目录 HTTPS 读取。更多限制和清理约定见 [EventImages.md](../doc/EventImages.md)。
+
+- 活动图片存储需求见 [EventImages.md](../doc/EventImages.md)。现有 `upload/page.xml` 使用 `es.saveBase64AsFile` 和 `es.saveBase64AsFileEx`，该示例缺少适合正式业务的上传校验，不能原样用于活动后台。
+
+已查看 `D:\core\github\twitterG_V2\faith\pc\main\page.xml` 的 `uploadImage` 和 `uploadImage2` 事务集。示例先从 SQL Server 序列 `SEQImageSn` 获取编号，生成分层路径，再用 `es.saveBase64AsFile` 写入。对本机 eServer 的该方法进行只读反射，发现它调用 `extractFilePath` 和 `System.IO.Directory.CreateDirectory`，再写文件，因此具备创建父目录的实现。实际部署仍需验证 eServer 进程的目标目录写入权限、返回值和异常处理。示例中的 token 日志和用户文件扩展名不能直接用于本项目。
+
+后台邮箱邀请使用 `adminRequest` 事务集和 `dbo.AdminRequest`，通过 URL 片段传递一次性码，浏览器读取后移除地址栏片段。访问链接只查询状态，提交密码才消耗邀请。邮件通过 `dbo.SendRufiMail` 入队，数据库保存哈希、期限及邮件编号。数据库模拟邮件的回滚事务已验证邀请、邮箱绑定、激活和链接复用；实际邮箱投递尚待端到端验证。
+
+- [ePage 浏览器引擎源码笔记](eengine.md) 按源码行号查找控件树、布局、触摸事件、图像、事务集和数据集。含 RUFI 首页执行顺序与离线验证结果。
+
+- [SQL Server Database Mail 通知通道](../doc/Brevo.md) 使用本机 RUFI 库的 `dbo.SendRufiMail`。已验证 STARTTLS、SMTP 登录及邮件提交，测试邮件在 `msdb.dbo.sysmail_allitems` 中状态为 `sent`，收件人另行确认 Gmail 已收到。ePage 业务调用尚未接入。
+
+### 后台密码校验
+
+在 `admin/page.xml` 的 `submitAdmin` 与 `adminRequest` 的 Script 2 中同步校验新密码。仅激活和修改密码时检查长度及字母、数字要求。登录不套用新规则。原有 bcrypt 记录保持兼容。超过 72 个 UTF-8 字节时使用内嵌 js-sha256 0.11.1 的 HMAC 接口，以本次 bcrypt 盐为键处理完整输入，再交给 bcrypt。存储时将前缀标记为 `L2b$`，验证时还原。离线模拟已检查长密码末尾差异及旧密码兼容，浏览器表单测试拦截了实际提交。
+
 - [eServer HTTPS 日志排查](eServer-Logs.md) 按页面、事务集、静态文件及 TLS 问题定位日志。
 
 ### 管理后台事务集与 g5
@@ -123,3 +139,5 @@ eio.appendByte(ok);
 ```
 
 本次写入后运行中的 eServer 仍返回首页，经用户同意重启 HTTPS 实例后生效。该实例还承载其他网站。通过本机 TLS 检查两个域名的 /admin 和原始路径，均返回 ee.pageUrl="/rufiWebsite/admin"，根路径仍是 /rufiWebsite/main。检查页面标识可以区分真正的映射和同样返回 HTTP 200 的默认页。
+
+后台日志实例见 admin/page.xml 的 g5.logList。事务集 adminRequest 对日志空结果返回空数组。日志页使用原生 HTML table 和 textContent，窄屏按 data-label 显示字段名。已用模拟数据在 320 至 1280px 五种宽度验证表格、分页和空状态。SQL 回滚测试已确认查询和重复保存不写日志。

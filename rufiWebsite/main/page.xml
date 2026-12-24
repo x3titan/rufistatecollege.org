@@ -774,7 +774,7 @@ sender.style.setProperty("white-space", "pre-line", "important");]]></onCreate>
 // SQL Server and State College both use Eastern local time.
 var sql = "SELECT CONVERT(varchar(12),EventId) AS eventKey, Title, " +
     "CONVERT(varchar(19),StartsAt,126) AS localStart, Location, " +
-    "Description AS eventDetails, " +
+    "Description AS eventDetails, ISNULL(ImagePath,'') AS imagePath, " +
     "CASE WHEN IsSample=1 THEN '1' ELSE '0' END AS sampleFlag, " +
     "CASE WHEN COALESCE(EndsAt,StartsAt)<GETDATE() THEN '1' ELSE '0' END AS pastFlag " +
     "FROM dbo.Events WHERE IsPublished=1 " +
@@ -787,7 +787,7 @@ if (rows == null) {
     return;
 }
 eio.appendByte(1);
-eio.appendDataSet(rows, "eventKey,Title,localStart,Location,eventDetails,sampleFlag,pastFlag", 0, 1000);]]></script2>
+eio.appendDataSet(rows, "eventKey,Title,localStart,Location,eventDetails,sampleFlag,pastFlag,imagePath", 0, 1000);]]></script2>
       <script3><![CDATA[if (eio.readByte() === 1) {
     g5.receiveEvents(eio.readDataSet());
 } else {
@@ -879,7 +879,7 @@ sheet.textContent = [
     "#ee_eventTemplate{display:none}",
     "#ee_upcoming,#ee_past{grid-area:1/2/2/4;justify-self:end;align-self:center;border:1px solid #ccd8cc;border-radius:28px;padding:9px 19px;font-size:15px!important;font-weight:bold!important}",
     "#ee_divRoot div[aria-pressed=true]{background:#deedde;border-color:#9bbcaa}",
-    "#ee_divRoot .card{display:grid;overflow-wrap:anywhere;grid-template-columns:68px minmax(0,1fr);gap:4px 18px;border:1px solid #e0e3d8;border-radius:18px;padding:25px 20px;background:white;align-content:start}",
+    "#ee_divRoot .card{display:grid;min-height:250px;overflow-wrap:anywhere;grid-template-columns:68px minmax(0,1fr);gap:4px 18px;border:1px solid #e0e3d8;border-radius:18px;padding:25px 20px;background:white;align-content:start}",
     "#ee_divRoot .card:hover{box-shadow:0 7px 24px #164a3912}",
     "#ee_divRoot .card div{grid-column:2;font-size:15px;color:#53645c}",
     "#ee_divRoot .card div:nth-child(-n+2){grid-column:1;grid-row:1/4;text-align:center;font:bold 13px Arial;color:#a24421;padding:12px 0 0;border-radius:12px;background:#feebd8;align-self:start;height:75px!important}",
@@ -887,6 +887,7 @@ sheet.textContent = [
     "#ee_divRoot .card:nth-child(3n) div:first-child{background:#e2efde}",
     "#ee_divRoot .card:nth-child(3n+1) div:first-child{background:#fff1c5}",
     "#ee_divRoot .card div:nth-child(3){font:bold 23px/1.2 Georgia;color:var(--ink);letter-spacing:-.6px;margin:3px 0 8px}",
+    ".card .event-image{grid-column:1/-1;width:100%;height:190px;object-fit:cover;border-radius:10px;margin-top:12px}",
     ".card:after{content:'View details  ↗';grid-column:2;margin-top:15px;font-weight:bold;font-size:15px}",
     "@media(max-width:1050px){",
     "    #ee_divRoot .card{grid-template-columns:54px minmax(0,1fr);padding:16px;gap:5px 11px}",
@@ -1043,12 +1044,19 @@ for (var i = 0; i < data.rowCount; i++) {
         place: data.getData(3, i),
         detail: data.getData(4, i),
         sample: data.getData(5, i) === "1",
-        past: data.getData(6, i) === "1"
+        past: data.getData(6, i) === "1",
+        image: data.getData(7, i)
     });
 }
 clearTimeout(section.loadTimer);
 section.eventRows = rows;
-g5.renderEvents();]]></functionCode>
+g5.renderEvents();
+var match=location.hash.match(/^#event-([0-9]+)$/);
+if(match){
+    var selected=rows.find(function(r){return r.id===match[1];});
+    if(selected){section.showPast=selected.past;g5.renderEvents();g5.openEvent(selected);}
+    else {g5.homeControl("note").textContent="This event is unavailable or is not in the current year.";g5.homeControl("events").scrollIntoView();}
+}]]></functionCode>
     </item>
     <item name="renderEvents" type="20">
       <varValue />
@@ -1091,6 +1099,9 @@ card.tabIndex = 0;
     child.removeAttribute("id");
     child.textContent = (field === "title" && mixed && row.sample ? "Sample · " : "") + row[field];
 });
+if(row.image) {
+ var picture=document.createElement("img");picture.src=row.image;picture.alt="";picture.loading="lazy";picture.className="event-image";card.appendChild(picture);
+}
 card.onclick = function() { g5.openEvent(row); };
 card.onkeydown = function(event) {
     if (event.key === "Enter" || event.key === " ") {
@@ -1108,8 +1119,11 @@ g5.homeControl("hint").textContent = row.sample ? "Sample event · Registration 
 g5.homeControl("draft").hidden = true;
 var info = g5.homeControl("info");
 info.hidden = false;
-info.textContent = row.month + " " + row.day + ", " + row.year + " · " + row.time +
-    "\n" + row.place + "\n\n" + row.detail + "\n\n";
+info.textContent = "";
+if(row.image){var img=document.createElement("img");img.src=row.image;img.alt="Event cover";img.style.maxWidth="100%";img.style.display="block";img.style.marginBottom="16px";info.appendChild(img);}
+var description=document.createElement("div");description.style.whiteSpace="pre-line";
+description.textContent=row.month + " " + row.day + ", " + row.year + " · " + row.time +
+    "\n" + row.place + "\n\n" + row.detail + "\n\n";info.appendChild(description);
 var link = document.createElement("a");
 link.style.color = "inherit";
 link.href = "https://www.google.com/maps/search/?api=1&query=" +
@@ -1118,6 +1132,15 @@ link.target = "_blank";
 link.rel = "noopener";
 link.textContent = "View map ↗";
 info.appendChild(link);
+var share=document.createElement("button");share.type="button";share.textContent="Share event";share.style.display="block";share.style.marginTop="16px";
+share.onclick=async function(){
+ var url=location.origin+"/#event-"+encodeURIComponent(row.id);
+ try {if(navigator.share){await navigator.share({title:row.title,url:url});return;}
+ if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(url);share.textContent="Link copied";return;}
+ } catch(e){if(e.name==="AbortError")return;}
+ window.prompt("Copy this event link",url);
+};
+info.appendChild(share);
 g5.homeControl("events").showDialog(true);]]></functionCode>
     </item>
   </g5Items>

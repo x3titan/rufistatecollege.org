@@ -45,7 +45,7 @@
 
 </control>
 </controls>
-<taskSet count="1">
+<taskSet count="2">
 <taskSetItem name="adminRequest">
 <script1><![CDATA[var state=g5.adminState();
 eio.appendString32(JSON.stringify(state.pending));
@@ -75,11 +75,12 @@ state.pending=null;]]></script1>
         var rows = [], status = "";
         while (db.read(result)) {
             status = db.getString(result,"S");
-            var count = ({admin:4,log:6,event:6,detail:8})[status] || 3;
+            var count = ({admin:8,log:6,event:6,detail:9})[status] || 3;
             var row = [];
-            for (var k=0;k<count;k++) row.push(db.getString(result,"ABCDEFGH".charAt(k)));
+            for (var k=0;k<count;k++) row.push(db.getString(result,"ABCDEFGHI".charAt(k)));
             rows.push(row);
         }
+        if (!rows.length && args.op === "logs") return {status:"log", rows:[]};
         if (!rows.length) throw new Error("Empty");
         return {status:status, rows:rows};
     }
@@ -88,12 +89,24 @@ state.pending=null;]]></script1>
         return {status:"invalid"};
     }
     var args = {op:op,session:token};
-    if (!/^(login|activate|password|admins|createAdmin|deleteAdmin|logout|logs|events|viewEvent|newEvent|editEvent|hideEvent|publishEvent|newForm|account|cancel|refresh)$/.test(op)) return invalid();
-    if (/^(login|activate|createAdmin)$/.test(op)) {
+    if (!/^(login|activate|acceptInvite|inviteInfo|password|admins|createAdmin|resendInvite|deleteAdmin|logout|logs|events|viewEvent|newEvent|editEvent|hideEvent|publishEvent|newForm|account|cancel|refresh)$/.test(op)) return invalid();
+    if (/^(login|activate|acceptInvite)$/.test(op)) {
         args.name = String(p.name || "").trim();
         if (!/^[a-zA-Z0-9._@-]{3,48}$/.test(args.name)) return invalid();
     }
-    if (/^(deleteAdmin|viewEvent|editEvent|hideEvent|publishEvent)$/.test(op)) {
+    if (op==="createAdmin") {
+        args.email=String(p.email||"").trim();
+        if(args.email.length>254 || !/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(args.email)) return invalid();
+    }
+    if (op==="acceptInvite") {
+        args.nickname=String(p.nickname||"").trim();
+        if(!args.nickname || args.nickname.length>80) return invalid();
+    }
+    if (op==="inviteInfo" || op==="acceptInvite") {
+        args.code=String(p.code||"").trim().toUpperCase();
+        if(!/^[A-F0-9]{48}$/.test(args.code)) return invalid();
+    }
+    if (/^(deleteAdmin|resendInvite|viewEvent|editEvent|hideEvent|publishEvent)$/.test(op)) {
         args.id = String(p.id);
         if (!/^[1-9][0-9]{0,9}$/.test(args.id) || Number(args.id)>2147483647) return invalid();
     }
@@ -114,23 +127,35 @@ state.pending=null;]]></script1>
         if (!args.title || args.title.length>200 || !args.loc || args.loc.length>300 ||
             args.body.length>5000 || args.start.length>19 || args.finish.length>19) return invalid();
     }
-    if (!/^(login|activate|password)$/.test(op)) return run(args);
+    if (!/^(login|activate|acceptInvite|password)$/.test(op)) return run(args);
     var current = String(p.password||""), next = String(p.next||"");
     if (op==="activate") {
         args.code = String(p.code||"").trim().toUpperCase();
         if (!/^[A-F0-9]{48}$/.test(args.code)) return invalid();
     }
-    if (op!=="login" && (next.length<12 || next.length>72 || !/\S/.test(next) || unescape(encodeURIComponent(next)).length>72)) return invalid();
+    if (op!=="login" && (Array.from(next).length<8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next))) return invalid();
     var check = run(args);
     if (check.status!=="verify") return {status:check.status};
     var lib = passwordLibrary();
     var v = check.rows[0];
     args.rev = v[1];
     args.phase = "1";
-    if (op!=="activate" && (!current || current.length>72 || unescape(encodeURIComponent(current)).length>72 || !lib.compareSync(current,v[0]))) args.phase="2";
+    if (op!=="activate" && op!=="acceptInvite") {
+        var stored = v[0], longForm = stored.slice(0,4)==="L2b$";
+        var bcryptHash = longForm ? "$2b$" + stored.slice(4) : stored;
+        var matches = current && lib.truncates(current) === longForm &&
+            lib.compareSync(longForm ? longPassword(current, bcryptHash.slice(0,29)) : current, bcryptHash);
+        if (!matches) args.phase="2";
+    }
     if (args.phase==="1" && op!=="login") {
         var bytes = v[2].match(/../g).map(function(x){return parseInt(x,16);});
-        args.hash = lib.hashSync(next,"$2b$11$"+lib.encodeBase64(bytes,16));
+        var salt = "$2b$11$" + lib.encodeBase64(bytes,16);
+        // A distinct 60-character format for passwords exceeding bcrypt's byte limit.
+        if (lib.truncates(next)) {
+            args.hash = "L2b$" + lib.hashSync(longPassword(next, salt),salt).slice(4);
+        } else {
+            args.hash = lib.hashSync(next,salt);
+        }
     }
     var out=run(args);
     return out.status==="ok" ? out : {status:out.status};
@@ -139,6 +164,560 @@ try {
     eio.appendString32(JSON.stringify(handleRequest()));
 } catch (err) {
     eio.appendString32('{"status":"error"}');
+}
+function longPassword(password, salt) {
+    var module = {exports:{}}, process, define;
+    /*Copyright (c) 2014-2025 Chen, Yi-Cyuan
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+/**
+ * [js-sha256]{@link https://github.com/emn178/js-sha256}
+ *
+ * @version 0.11.1
+ * @author Chen, Yi-Cyuan [emn178@gmail.com]
+ * @copyright Chen, Yi-Cyuan 2014-2025
+ * @license MIT
+ */
+/*jslint bitwise: true */
+(function () {
+  'use strict';
+
+  var ERROR = 'input is invalid type';
+  var WINDOW = typeof window === 'object';
+  var root = WINDOW ? window : {};
+  if (root.JS_SHA256_NO_WINDOW) {
+    WINDOW = false;
+  }
+  var WEB_WORKER = !WINDOW && typeof self === 'object';
+  var NODE_JS = !root.JS_SHA256_NO_NODE_JS && typeof process === 'object' && process.versions && process.versions.node && process.type != 'renderer';
+  if (NODE_JS) {
+    root = global;
+  } else if (WEB_WORKER) {
+    root = self;
+  }
+  var COMMON_JS = !root.JS_SHA256_NO_COMMON_JS && typeof module === 'object' && module.exports;
+  var AMD = typeof define === 'function' && define.amd;
+  var ARRAY_BUFFER = !root.JS_SHA256_NO_ARRAY_BUFFER && typeof ArrayBuffer !== 'undefined';
+  var HEX_CHARS = '0123456789abcdef'.split('');
+  var EXTRA = [-2147483648, 8388608, 32768, 128];
+  var SHIFT = [24, 16, 8, 0];
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  var OUTPUT_TYPES = ['hex', 'array', 'digest', 'arrayBuffer'];
+
+  var blocks = [];
+
+  if (root.JS_SHA256_NO_NODE_JS || !Array.isArray) {
+    Array.isArray = function (obj) {
+      return Object.prototype.toString.call(obj) === '[object Array]';
+    };
+  }
+
+  if (ARRAY_BUFFER && (root.JS_SHA256_NO_ARRAY_BUFFER_IS_VIEW || !ArrayBuffer.isView)) {
+    ArrayBuffer.isView = function (obj) {
+      return typeof obj === 'object' && obj.buffer && obj.buffer.constructor === ArrayBuffer;
+    };
+  }
+
+  var createOutputMethod = function (outputType, is224) {
+    return function (message) {
+      return new Sha256(is224, true).update(message)[outputType]();
+    };
+  };
+
+  var createMethod = function (is224) {
+    var method = createOutputMethod('hex', is224);
+    if (NODE_JS) {
+      method = nodeWrap(method, is224);
+    }
+    method.create = function () {
+      return new Sha256(is224);
+    };
+    method.update = function (message) {
+      return method.create().update(message);
+    };
+    for (var i = 0; i < OUTPUT_TYPES.length; ++i) {
+      var type = OUTPUT_TYPES[i];
+      method[type] = createOutputMethod(type, is224);
+    }
+    return method;
+  };
+
+  var nodeWrap = function (method, is224) {
+    var crypto = require('crypto')
+    var Buffer = require('buffer').Buffer;
+    var algorithm = is224 ? 'sha224' : 'sha256';
+    var bufferFrom;
+    if (Buffer.from && !root.JS_SHA256_NO_BUFFER_FROM) {
+      bufferFrom = Buffer.from;
+    } else {
+      bufferFrom = function (message) {
+        return new Buffer(message);
+      };
+    }
+    var nodeMethod = function (message) {
+      if (typeof message === 'string') {
+        return crypto.createHash(algorithm).update(message, 'utf8').digest('hex');
+      } else {
+        if (message === null || message === undefined) {
+          throw new Error(ERROR);
+        } else if (message.constructor === ArrayBuffer) {
+          message = new Uint8Array(message);
+        }
+      }
+      if (Array.isArray(message) || ArrayBuffer.isView(message) ||
+        message.constructor === Buffer) {
+        return crypto.createHash(algorithm).update(bufferFrom(message)).digest('hex');
+      } else {
+        return method(message);
+      }
+    };
+    return nodeMethod;
+  };
+
+  var createHmacOutputMethod = function (outputType, is224) {
+    return function (key, message) {
+      return new HmacSha256(key, is224, true).update(message)[outputType]();
+    };
+  };
+
+  var createHmacMethod = function (is224) {
+    var method = createHmacOutputMethod('hex', is224);
+    method.create = function (key) {
+      return new HmacSha256(key, is224);
+    };
+    method.update = function (key, message) {
+      return method.create(key).update(message);
+    };
+    for (var i = 0; i < OUTPUT_TYPES.length; ++i) {
+      var type = OUTPUT_TYPES[i];
+      method[type] = createHmacOutputMethod(type, is224);
+    }
+    return method;
+  };
+
+  function Sha256(is224, sharedMemory) {
+    if (sharedMemory) {
+      blocks[0] = blocks[16] = blocks[1] = blocks[2] = blocks[3] =
+        blocks[4] = blocks[5] = blocks[6] = blocks[7] =
+        blocks[8] = blocks[9] = blocks[10] = blocks[11] =
+        blocks[12] = blocks[13] = blocks[14] = blocks[15] = 0;
+      this.blocks = blocks;
+    } else {
+      this.blocks = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    }
+
+    if (is224) {
+      this.h0 = 0xc1059ed8;
+      this.h1 = 0x367cd507;
+      this.h2 = 0x3070dd17;
+      this.h3 = 0xf70e5939;
+      this.h4 = 0xffc00b31;
+      this.h5 = 0x68581511;
+      this.h6 = 0x64f98fa7;
+      this.h7 = 0xbefa4fa4;
+    } else { // 256
+      this.h0 = 0x6a09e667;
+      this.h1 = 0xbb67ae85;
+      this.h2 = 0x3c6ef372;
+      this.h3 = 0xa54ff53a;
+      this.h4 = 0x510e527f;
+      this.h5 = 0x9b05688c;
+      this.h6 = 0x1f83d9ab;
+      this.h7 = 0x5be0cd19;
+    }
+
+    this.block = this.start = this.bytes = this.hBytes = 0;
+    this.finalized = this.hashed = false;
+    this.first = true;
+    this.is224 = is224;
+  }
+
+  Sha256.prototype.update = function (message) {
+    if (this.finalized) {
+      return;
+    }
+    var notString, type = typeof message;
+    if (type !== 'string') {
+      if (type === 'object') {
+        if (message === null) {
+          throw new Error(ERROR);
+        } else if (ARRAY_BUFFER && message.constructor === ArrayBuffer) {
+          message = new Uint8Array(message);
+        } else if (!Array.isArray(message)) {
+          if (!ARRAY_BUFFER || !ArrayBuffer.isView(message)) {
+            throw new Error(ERROR);
+          }
+        }
+      } else {
+        throw new Error(ERROR);
+      }
+      notString = true;
+    }
+    var code, index = 0, i, length = message.length, blocks = this.blocks;
+    while (index < length) {
+      if (this.hashed) {
+        this.hashed = false;
+        blocks[0] = this.block;
+        this.block = blocks[16] = blocks[1] = blocks[2] = blocks[3] =
+          blocks[4] = blocks[5] = blocks[6] = blocks[7] =
+          blocks[8] = blocks[9] = blocks[10] = blocks[11] =
+          blocks[12] = blocks[13] = blocks[14] = blocks[15] = 0;
+      }
+
+      if (notString) {
+        for (i = this.start; index < length && i < 64; ++index) {
+          blocks[i >>> 2] |= message[index] << SHIFT[i++ & 3];
+        }
+      } else {
+        for (i = this.start; index < length && i < 64; ++index) {
+          code = message.charCodeAt(index);
+          if (code < 0x80) {
+            blocks[i >>> 2] |= code << SHIFT[i++ & 3];
+          } else if (code < 0x800) {
+            blocks[i >>> 2] |= (0xc0 | (code >>> 6)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | (code & 0x3f)) << SHIFT[i++ & 3];
+          } else if (code < 0xd800 || code >= 0xe000) {
+            blocks[i >>> 2] |= (0xe0 | (code >>> 12)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | ((code >>> 6) & 0x3f)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | (code & 0x3f)) << SHIFT[i++ & 3];
+          } else {
+            code = 0x10000 + (((code & 0x3ff) << 10) | (message.charCodeAt(++index) & 0x3ff));
+            blocks[i >>> 2] |= (0xf0 | (code >>> 18)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | ((code >>> 12) & 0x3f)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | ((code >>> 6) & 0x3f)) << SHIFT[i++ & 3];
+            blocks[i >>> 2] |= (0x80 | (code & 0x3f)) << SHIFT[i++ & 3];
+          }
+        }
+      }
+
+      this.lastByteIndex = i;
+      this.bytes += i - this.start;
+      if (i >= 64) {
+        this.block = blocks[16];
+        this.start = i - 64;
+        this.hash();
+        this.hashed = true;
+      } else {
+        this.start = i;
+      }
+    }
+    if (this.bytes > 4294967295) {
+      this.hBytes += this.bytes / 4294967296 << 0;
+      this.bytes = this.bytes % 4294967296;
+    }
+    return this;
+  };
+
+  Sha256.prototype.finalize = function () {
+    if (this.finalized) {
+      return;
+    }
+    this.finalized = true;
+    var blocks = this.blocks, i = this.lastByteIndex;
+    blocks[16] = this.block;
+    blocks[i >>> 2] |= EXTRA[i & 3];
+    this.block = blocks[16];
+    if (i >= 56) {
+      if (!this.hashed) {
+        this.hash();
+      }
+      blocks[0] = this.block;
+      blocks[16] = blocks[1] = blocks[2] = blocks[3] =
+        blocks[4] = blocks[5] = blocks[6] = blocks[7] =
+        blocks[8] = blocks[9] = blocks[10] = blocks[11] =
+        blocks[12] = blocks[13] = blocks[14] = blocks[15] = 0;
+    }
+    blocks[14] = this.hBytes << 3 | this.bytes >>> 29;
+    blocks[15] = this.bytes << 3;
+    this.hash();
+  };
+
+  Sha256.prototype.hash = function () {
+    var a = this.h0, b = this.h1, c = this.h2, d = this.h3, e = this.h4, f = this.h5, g = this.h6,
+      h = this.h7, blocks = this.blocks, j, s0, s1, maj, t1, t2, ch, ab, da, cd, bc;
+
+    for (j = 16; j < 64; ++j) {
+      // rightrotate
+      t1 = blocks[j - 15];
+      s0 = ((t1 >>> 7) | (t1 << 25)) ^ ((t1 >>> 18) | (t1 << 14)) ^ (t1 >>> 3);
+      t1 = blocks[j - 2];
+      s1 = ((t1 >>> 17) | (t1 << 15)) ^ ((t1 >>> 19) | (t1 << 13)) ^ (t1 >>> 10);
+      blocks[j] = blocks[j - 16] + s0 + blocks[j - 7] + s1 << 0;
+    }
+
+    bc = b & c;
+    for (j = 0; j < 64; j += 4) {
+      if (this.first) {
+        if (this.is224) {
+          ab = 300032;
+          t1 = blocks[0] - 1413257819;
+          h = t1 - 150054599 << 0;
+          d = t1 + 24177077 << 0;
+        } else {
+          ab = 704751109;
+          t1 = blocks[0] - 210244248;
+          h = t1 - 1521486534 << 0;
+          d = t1 + 143694565 << 0;
+        }
+        this.first = false;
+      } else {
+        s0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        s1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        ab = a & b;
+        maj = ab ^ (a & c) ^ bc;
+        ch = (e & f) ^ (~e & g);
+        t1 = h + s1 + ch + K[j] + blocks[j];
+        t2 = s0 + maj;
+        h = d + t1 << 0;
+        d = t1 + t2 << 0;
+      }
+      s0 = ((d >>> 2) | (d << 30)) ^ ((d >>> 13) | (d << 19)) ^ ((d >>> 22) | (d << 10));
+      s1 = ((h >>> 6) | (h << 26)) ^ ((h >>> 11) | (h << 21)) ^ ((h >>> 25) | (h << 7));
+      da = d & a;
+      maj = da ^ (d & b) ^ ab;
+      ch = (h & e) ^ (~h & f);
+      t1 = g + s1 + ch + K[j + 1] + blocks[j + 1];
+      t2 = s0 + maj;
+      g = c + t1 << 0;
+      c = t1 + t2 << 0;
+      s0 = ((c >>> 2) | (c << 30)) ^ ((c >>> 13) | (c << 19)) ^ ((c >>> 22) | (c << 10));
+      s1 = ((g >>> 6) | (g << 26)) ^ ((g >>> 11) | (g << 21)) ^ ((g >>> 25) | (g << 7));
+      cd = c & d;
+      maj = cd ^ (c & a) ^ da;
+      ch = (g & h) ^ (~g & e);
+      t1 = f + s1 + ch + K[j + 2] + blocks[j + 2];
+      t2 = s0 + maj;
+      f = b + t1 << 0;
+      b = t1 + t2 << 0;
+      s0 = ((b >>> 2) | (b << 30)) ^ ((b >>> 13) | (b << 19)) ^ ((b >>> 22) | (b << 10));
+      s1 = ((f >>> 6) | (f << 26)) ^ ((f >>> 11) | (f << 21)) ^ ((f >>> 25) | (f << 7));
+      bc = b & c;
+      maj = bc ^ (b & d) ^ cd;
+      ch = (f & g) ^ (~f & h);
+      t1 = e + s1 + ch + K[j + 3] + blocks[j + 3];
+      t2 = s0 + maj;
+      e = a + t1 << 0;
+      a = t1 + t2 << 0;
+      this.chromeBugWorkAround = true;
+    }
+
+    this.h0 = this.h0 + a << 0;
+    this.h1 = this.h1 + b << 0;
+    this.h2 = this.h2 + c << 0;
+    this.h3 = this.h3 + d << 0;
+    this.h4 = this.h4 + e << 0;
+    this.h5 = this.h5 + f << 0;
+    this.h6 = this.h6 + g << 0;
+    this.h7 = this.h7 + h << 0;
+  };
+
+  Sha256.prototype.hex = function () {
+    this.finalize();
+
+    var h0 = this.h0, h1 = this.h1, h2 = this.h2, h3 = this.h3, h4 = this.h4, h5 = this.h5,
+      h6 = this.h6, h7 = this.h7;
+
+    var hex = HEX_CHARS[(h0 >>> 28) & 0x0F] + HEX_CHARS[(h0 >>> 24) & 0x0F] +
+      HEX_CHARS[(h0 >>> 20) & 0x0F] + HEX_CHARS[(h0 >>> 16) & 0x0F] +
+      HEX_CHARS[(h0 >>> 12) & 0x0F] + HEX_CHARS[(h0 >>> 8) & 0x0F] +
+      HEX_CHARS[(h0 >>> 4) & 0x0F] + HEX_CHARS[h0 & 0x0F] +
+      HEX_CHARS[(h1 >>> 28) & 0x0F] + HEX_CHARS[(h1 >>> 24) & 0x0F] +
+      HEX_CHARS[(h1 >>> 20) & 0x0F] + HEX_CHARS[(h1 >>> 16) & 0x0F] +
+      HEX_CHARS[(h1 >>> 12) & 0x0F] + HEX_CHARS[(h1 >>> 8) & 0x0F] +
+      HEX_CHARS[(h1 >>> 4) & 0x0F] + HEX_CHARS[h1 & 0x0F] +
+      HEX_CHARS[(h2 >>> 28) & 0x0F] + HEX_CHARS[(h2 >>> 24) & 0x0F] +
+      HEX_CHARS[(h2 >>> 20) & 0x0F] + HEX_CHARS[(h2 >>> 16) & 0x0F] +
+      HEX_CHARS[(h2 >>> 12) & 0x0F] + HEX_CHARS[(h2 >>> 8) & 0x0F] +
+      HEX_CHARS[(h2 >>> 4) & 0x0F] + HEX_CHARS[h2 & 0x0F] +
+      HEX_CHARS[(h3 >>> 28) & 0x0F] + HEX_CHARS[(h3 >>> 24) & 0x0F] +
+      HEX_CHARS[(h3 >>> 20) & 0x0F] + HEX_CHARS[(h3 >>> 16) & 0x0F] +
+      HEX_CHARS[(h3 >>> 12) & 0x0F] + HEX_CHARS[(h3 >>> 8) & 0x0F] +
+      HEX_CHARS[(h3 >>> 4) & 0x0F] + HEX_CHARS[h3 & 0x0F] +
+      HEX_CHARS[(h4 >>> 28) & 0x0F] + HEX_CHARS[(h4 >>> 24) & 0x0F] +
+      HEX_CHARS[(h4 >>> 20) & 0x0F] + HEX_CHARS[(h4 >>> 16) & 0x0F] +
+      HEX_CHARS[(h4 >>> 12) & 0x0F] + HEX_CHARS[(h4 >>> 8) & 0x0F] +
+      HEX_CHARS[(h4 >>> 4) & 0x0F] + HEX_CHARS[h4 & 0x0F] +
+      HEX_CHARS[(h5 >>> 28) & 0x0F] + HEX_CHARS[(h5 >>> 24) & 0x0F] +
+      HEX_CHARS[(h5 >>> 20) & 0x0F] + HEX_CHARS[(h5 >>> 16) & 0x0F] +
+      HEX_CHARS[(h5 >>> 12) & 0x0F] + HEX_CHARS[(h5 >>> 8) & 0x0F] +
+      HEX_CHARS[(h5 >>> 4) & 0x0F] + HEX_CHARS[h5 & 0x0F] +
+      HEX_CHARS[(h6 >>> 28) & 0x0F] + HEX_CHARS[(h6 >>> 24) & 0x0F] +
+      HEX_CHARS[(h6 >>> 20) & 0x0F] + HEX_CHARS[(h6 >>> 16) & 0x0F] +
+      HEX_CHARS[(h6 >>> 12) & 0x0F] + HEX_CHARS[(h6 >>> 8) & 0x0F] +
+      HEX_CHARS[(h6 >>> 4) & 0x0F] + HEX_CHARS[h6 & 0x0F];
+    if (!this.is224) {
+      hex += HEX_CHARS[(h7 >>> 28) & 0x0F] + HEX_CHARS[(h7 >>> 24) & 0x0F] +
+        HEX_CHARS[(h7 >>> 20) & 0x0F] + HEX_CHARS[(h7 >>> 16) & 0x0F] +
+        HEX_CHARS[(h7 >>> 12) & 0x0F] + HEX_CHARS[(h7 >>> 8) & 0x0F] +
+        HEX_CHARS[(h7 >>> 4) & 0x0F] + HEX_CHARS[h7 & 0x0F];
+    }
+    return hex;
+  };
+
+  Sha256.prototype.toString = Sha256.prototype.hex;
+
+  Sha256.prototype.digest = function () {
+    this.finalize();
+
+    var h0 = this.h0, h1 = this.h1, h2 = this.h2, h3 = this.h3, h4 = this.h4, h5 = this.h5,
+      h6 = this.h6, h7 = this.h7;
+
+    var arr = [
+      (h0 >>> 24) & 0xFF, (h0 >>> 16) & 0xFF, (h0 >>> 8) & 0xFF, h0 & 0xFF,
+      (h1 >>> 24) & 0xFF, (h1 >>> 16) & 0xFF, (h1 >>> 8) & 0xFF, h1 & 0xFF,
+      (h2 >>> 24) & 0xFF, (h2 >>> 16) & 0xFF, (h2 >>> 8) & 0xFF, h2 & 0xFF,
+      (h3 >>> 24) & 0xFF, (h3 >>> 16) & 0xFF, (h3 >>> 8) & 0xFF, h3 & 0xFF,
+      (h4 >>> 24) & 0xFF, (h4 >>> 16) & 0xFF, (h4 >>> 8) & 0xFF, h4 & 0xFF,
+      (h5 >>> 24) & 0xFF, (h5 >>> 16) & 0xFF, (h5 >>> 8) & 0xFF, h5 & 0xFF,
+      (h6 >>> 24) & 0xFF, (h6 >>> 16) & 0xFF, (h6 >>> 8) & 0xFF, h6 & 0xFF
+    ];
+    if (!this.is224) {
+      arr.push((h7 >>> 24) & 0xFF, (h7 >>> 16) & 0xFF, (h7 >>> 8) & 0xFF, h7 & 0xFF);
+    }
+    return arr;
+  };
+
+  Sha256.prototype.array = Sha256.prototype.digest;
+
+  Sha256.prototype.arrayBuffer = function () {
+    this.finalize();
+
+    var buffer = new ArrayBuffer(this.is224 ? 28 : 32);
+    var dataView = new DataView(buffer);
+    dataView.setUint32(0, this.h0);
+    dataView.setUint32(4, this.h1);
+    dataView.setUint32(8, this.h2);
+    dataView.setUint32(12, this.h3);
+    dataView.setUint32(16, this.h4);
+    dataView.setUint32(20, this.h5);
+    dataView.setUint32(24, this.h6);
+    if (!this.is224) {
+      dataView.setUint32(28, this.h7);
+    }
+    return buffer;
+  };
+
+  function HmacSha256(key, is224, sharedMemory) {
+    var i, type = typeof key;
+    if (type === 'string') {
+      var bytes = [], length = key.length, index = 0, code;
+      for (i = 0; i < length; ++i) {
+        code = key.charCodeAt(i);
+        if (code < 0x80) {
+          bytes[index++] = code;
+        } else if (code < 0x800) {
+          bytes[index++] = (0xc0 | (code >>> 6));
+          bytes[index++] = (0x80 | (code & 0x3f));
+        } else if (code < 0xd800 || code >= 0xe000) {
+          bytes[index++] = (0xe0 | (code >>> 12));
+          bytes[index++] = (0x80 | ((code >>> 6) & 0x3f));
+          bytes[index++] = (0x80 | (code & 0x3f));
+        } else {
+          code = 0x10000 + (((code & 0x3ff) << 10) | (key.charCodeAt(++i) & 0x3ff));
+          bytes[index++] = (0xf0 | (code >>> 18));
+          bytes[index++] = (0x80 | ((code >>> 12) & 0x3f));
+          bytes[index++] = (0x80 | ((code >>> 6) & 0x3f));
+          bytes[index++] = (0x80 | (code & 0x3f));
+        }
+      }
+      key = bytes;
+    } else {
+      if (type === 'object') {
+        if (key === null) {
+          throw new Error(ERROR);
+        } else if (ARRAY_BUFFER && key.constructor === ArrayBuffer) {
+          key = new Uint8Array(key);
+        } else if (!Array.isArray(key)) {
+          if (!ARRAY_BUFFER || !ArrayBuffer.isView(key)) {
+            throw new Error(ERROR);
+          }
+        }
+      } else {
+        throw new Error(ERROR);
+      }
+    }
+
+    if (key.length > 64) {
+      key = (new Sha256(is224, true)).update(key).array();
+    }
+
+    var oKeyPad = [], iKeyPad = [];
+    for (i = 0; i < 64; ++i) {
+      var b = key[i] || 0;
+      oKeyPad[i] = 0x5c ^ b;
+      iKeyPad[i] = 0x36 ^ b;
+    }
+
+    Sha256.call(this, is224, sharedMemory);
+
+    this.update(iKeyPad);
+    this.oKeyPad = oKeyPad;
+    this.inner = true;
+    this.sharedMemory = sharedMemory;
+  }
+  HmacSha256.prototype = new Sha256();
+
+  HmacSha256.prototype.finalize = function () {
+    Sha256.prototype.finalize.call(this);
+    if (this.inner) {
+      this.inner = false;
+      var innerHash = this.array();
+      Sha256.call(this, this.is224, this.sharedMemory);
+      this.update(this.oKeyPad);
+      this.update(innerHash);
+      Sha256.prototype.finalize.call(this);
+    }
+  };
+
+  var exports = createMethod();
+  exports.sha256 = exports;
+  exports.sha224 = createMethod(true);
+  exports.sha256.hmac = createHmacMethod();
+  exports.sha224.hmac = createHmacMethod(true);
+
+  if (COMMON_JS) {
+    module.exports = exports;
+  } else {
+    root.sha256 = exports.sha256;
+    root.sha224 = exports.sha224;
+    if (AMD) {
+      define(function () {
+        return exports;
+      });
+    }
+  }
+})();
+
+    return module.exports.hmac(salt, password);
 }
 function passwordLibrary() {
     var globalThis = {}, exports, define, module;
@@ -1397,9 +1976,42 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 }]]></script2>
 <script3>g5.adminResult(JSON.parse(eio.readString32()));</script3>
 </taskSetItem>
-</taskSet>
+<taskSetItem name="eventImage">
+<script1><![CDATA[var s=g5.adminState();eio.appendString32(JSON.stringify(s.imageRequest));s.imageRequest=null;]]></script1>
+<script2><![CDATA[
+var response={status:"error"};
+try {
+ var p=JSON.parse(eio.readString32()), token=String(p.token||""), id=String(p.id||""), phase=String(p.phase||"");
+ if(!/^[A-F0-9]{64}$/.test(token)||!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>2147483647||!/^(save|remove)$/.test(phase)) throw "invalid";
+ function call(kind,imageId) {
+  var result=db.executeQuery("DB","EXEC dbo.EventImageRequest @token='"+token+"',@eventId="+id+",@phase='"+kind+"',@imageId="+imageId);
+  if(result==null||!db.read(result)) throw "database";
+  return {status:db.getString(result,"S"),value:db.getString(result,"A")};
+ }
+ if(phase==="remove") response=call("remove",0);
+ else {
+  var image=String(p.image||"");
+  if(image.length>1400000 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(image) || image.length%4!==0) throw "invalid";
+  var reservation=call("reserve",0);
+  if(reservation.status!=="ok") response=reservation;
+  else {
+   var number=Number(reservation.value);
+   if(!Number.isSafeInteger(number)||number<1||number>999999999999) throw "invalid";
+   var folder=("000000"+Math.floor((number-1)/1000)).slice(-6);
+   var filename=("000000000000"+number).slice(-12)+".jpg";
+   var file="D:\\core\\www\\rufiUploads\\events\\"+folder+"\\"+filename;
+   if(!es.saveBase64AsFile(file,image)) throw "write";
+   response=call("save",number);
+   if(response.status!=="ok") es.fileDelete(file);
+  }
+ }
+} catch(e) { response={status:"error"}; }
+eio.appendString32(JSON.stringify(response));
+]]></script2>
+<script3><![CDATA[g5.eventImageResult(JSON.parse(eio.readString32()));]]></script3>
+</taskSetItem></taskSet>
 <gridLines count="0" />
-<g5Items count="18">
+<g5Items count="22">
 <item name="initAdmin" type="20">
 <varValue /><functionParam></functionParam>
 <functionCode><![CDATA[setTimeout(function() {
@@ -1424,7 +2036,12 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
         state.notice.textContent = "HTTPS is required.";
         return;
     }
-    if (state.token) g5.adminGo("refresh");
+    var match=location.hash.match(/^#invite=([A-Fa-f0-9]{48})$/);
+    if(match) {
+        var code=match[1].toUpperCase();
+        history.replaceState(null,"",location.pathname+location.search);
+        g5.invitationForm(code);
+    } else if (state.token) g5.adminGo("refresh");
     else g5.loginForm(false);
 },0);]]></functionCode>
 </item>
@@ -1454,9 +2071,10 @@ s.busy = false;
 s.root.removeAttribute("aria-busy");
 s.done = null;
 s.notice.textContent = "";
-var messages = {invalid:"Check the fields and dates. Passwords need at least 12 characters and at most 72 UTF-8 bytes.",
+var messages = {invalid:"Check the fields and dates. New passwords need at least 8 characters, including an English letter and a digit.",
+    selfDelete:"You cannot delete your own account.",protectedAdmin:"The original admin account cannot be deleted.",
     denied:"The credentials or activation code are incorrect or expired.",limited:"Too many attempts. Try again in 10 minutes.",
-    missing:"Record not found.",taken:"That username is already reserved.",error:"The request failed. Please try again."};
+    missing:"Record not found.",taken:"That username is already reserved.",badLink:"This invitation is invalid, expired or already used.",emailTaken:"An active or pending account already uses this email.",badEmail:"Enter a valid email address.",mailError:"The invitation could not be queued. Please try again.",error:"The request failed. Please try again."};
 if (result.status==="expired") {
     g5.loginForm(false);
     s.notice.textContent="Your session ended. Please sign in.";
@@ -1503,8 +2121,7 @@ if(type==="checkbox") {
     field.value=value||"";
     if (type==="password") {
         field.autocomplete=name==="password"?"current-password":"new-password";
-        field.maxLength=72;
-        if(name!=="password") field.minLength=12;
+        if(name==="next" || name==="confirmation") field.minLength=8;
     }
     if(name==="name") { field.pattern="[a-zA-Z0-9._@\\x2d]{3,48}";field.autocomplete="username";field.maxLength=48; }
 }
@@ -1519,6 +2136,10 @@ form.onsubmit=function(event) {
     Array.from(form.elements).forEach(function(field){
         if(field.name) data[field.name]=field.type==="checkbox"?field.checked:field.value;
     });
+    if (data.next && (Array.from(data.next).length<8 || !/[A-Za-z]/.test(data.next) || !/[0-9]/.test(data.next))) {
+        g5.adminState().notice.textContent="Use at least 8 characters, including an English letter and a digit.";
+        return;
+    }
     if (data.next && data.next!==data.confirmation) {
         g5.adminState().notice.textContent="Passwords do not match.";
         return;
@@ -1561,7 +2182,7 @@ g5.adminGo("events");]]></functionCode>
 <varValue /><functionParam>form</functionParam>
 <functionCode><![CDATA[g5.adminField(form,"next","New password","password");
 g5.adminField(form,"confirmation","Confirm password","password");
-g5.addNode(form,"p","Use 12 or more characters, up to 72 UTF-8 bytes.");]]></functionCode>
+g5.addNode(form,"p","Use at least 8 characters, including an English letter and a digit.");]]></functionCode>
 </item>
 <item name="adminGo" type="20">
 <varValue /><functionParam>op, data</functionParam>
@@ -1590,46 +2211,83 @@ g5.adminCall(op,data||{},function(rows) {
 <item name="adminList" type="20">
 <varValue /><functionParam>rows</functionParam>
 <functionCode><![CDATA[var s=g5.adminState();
-g5.adminPage("Administrators","All administrators have equal access. Deleted accounts remain in the history.");
+g5.adminPage("Administrators","Invite an administrator by email.");
 var form=g5.addNode(s.panel,"form",null,"box invite");
-var field=g5.adminField(form,"name","New username · 3–48 letters, digits, dots, @, _ or -","text");
-field.autocomplete="off";
-g5.submitAdmin(form,"Create invitation","createAdmin",function(result){
-    var code=result[0][0];
-    g5.adminPage("Invitation created",field.value+" · valid for 24 hours");
-    var box=g5.addNode(s.panel,"div",null,"box");
-    g5.addNode(box,"p","Send the username and this code privately. The recipient should open Activate account and choose their own password. This code is shown only once.");
-    g5.addNode(box,"code",code);
-    g5.adminButton(box,"Done",function(){g5.adminGo("admins");},"primary");
+g5.adminField(form,"email","Email address","email").maxLength=254;
+g5.submitAdmin(form,"Send invitation","createAdmin",function(){
+    g5.adminGo("admins");
 });
+var filter=g5.addNode(s.panel,"label","Show deleted accounts","check");
+var showDeleted=document.createElement("input");
+showDeleted.type="checkbox";
+filter.appendChild(showDeleted);
+showDeleted.onchange=function(){
+    s.panel.querySelectorAll("[data-deleted-admin]").forEach(function(line){
+        line.hidden=!showDeleted.checked;
+    });
+};
 rows.forEach(function(r){
-    var line=g5.addNode(s.panel,"div",null,"row");
-    var left=g5.addNode(line,"div");
-    g5.addNode(left,"strong",r[1]+(r[0]===s.id?" (you)":""));
-    g5.addNode(left,"p","#"+r[0]+" · "+r[2]+" · Created "+r[3]);
-    if(r[2]!=="Deleted") g5.adminButton(line,"Delete",function(){
-        var last=rows.filter(function(a){return a[2]==="Active";}).length===1 && r[2]==="Active";
-        var warning=last?" This is the last active account. Server access may be needed to recover.":"";
-        if(!confirm("Deactivate "+r[1]+" and end all their sessions?"+warning)) return;
-        g5.adminCall("deleteAdmin",{id:r[0]},function(){
-            if(r[0]===s.id) g5.loginForm(false); else g5.adminGo("admins");
+    var line=g5.addNode(s.panel,"div",null,"row"), left=g5.addNode(line,"div");
+    if(r[2]==="Deleted") {
+        line.setAttribute("data-deleted-admin","");
+        line.hidden=true;
+    }
+    g5.addNode(left,"strong",(r[5]||r[1]||r[4])+(r[0]===s.id?" (you)":""));
+    g5.addNode(left,"p",[r[1],r[4],r[2],r[7] ? "Email: "+r[7] : ""].filter(Boolean).join(" · "));
+    var buttons=g5.addNode(line,"div",null,"actions");
+    if(r[4] && (r[2]==="Pending" || r[2]==="Expired"))
+        g5.adminButton(buttons,"Resend",function(){
+            if(confirm("Send a new invitation to "+r[4]+"? The previous link will stop working."))
+                g5.adminCall("resendInvite",{id:r[0]},function(){g5.adminGo("admins");});
         });
-    },"danger");
+    if(r[0]!==s.id && r[2]!=="Deleted" && r[1].toLowerCase()!=="admin")
+        g5.adminButton(buttons,"Delete",function(){
+            if(confirm("Deactivate this account and end its sessions?"))
+                g5.adminCall("deleteAdmin",{id:r[0]},function(){g5.adminGo("admins");});
+        },"danger");
 });]]></functionCode>
 </item>
 <item name="logList" type="20">
 <varValue /><functionParam>rows,cursor</functionParam>
-<functionCode><![CDATA[var s=g5.adminState();
-var bar=g5.adminPage("Activity log","Newest first · State College time · 50 entries per page");
-g5.adminButton(bar,cursor?"Newest entries":"Refresh",function(){g5.adminGo("logs");});
-rows.forEach(function(r){
-    var row=g5.addNode(s.panel,"div",null,"row");
-    var left=g5.addNode(row,"div");
-    g5.addNode(left,"strong",r[2]+" · "+r[3]);
-    g5.addNode(left,"p","#"+r[0]+" · "+r[1]+(r[4]?" · "+r[4]:""));
-    g5.addNode(row,"span",r[5],r[5]==="ok"?"badge":"badge bad");
+<functionCode><![CDATA[var s = g5.adminState();
+var bar = g5.adminPage("Activity log", "Saved changes only · State College time · Newest first");
+g5.adminButton(bar, cursor ? "Newest entries" : "Refresh", function() {
+    g5.adminGo("logs");
 });
-if(rows.length===50) g5.adminButton(s.panel,"Older entries",function(){g5.adminGo("logs",{cursor:rows[49][0]});});]]></functionCode>
+if (!rows.length) {
+    g5.addNode(s.panel, "p", cursor ? "No older entries." : "No changes recorded yet.");
+    return;
+}
+var actions = {
+    bootstrap: "Created first administrator", createAdmin: "Invited administrator",
+    activate: "Activated account", deleteAdmin: "Deactivated administrator",
+    password: "Changed password", login: "Signed in", logout: "Signed out",
+    newEvent: "Created event", editEvent: "Updated event",
+    publishEvent: "Published event", hideEvent: "Hid event",
+    eventImage: "Updated event image", eventImageRemoved: "Removed event image"
+};
+var table = g5.addNode(s.panel, "table", null, "audit");
+table.setAttribute("aria-label", "Activity log");
+var head = table.createTHead().insertRow();
+var columns = ["Date & time", "Administrator", "Action", "Target"];
+columns.forEach(function(name) {
+    g5.addNode(head, "th", name).scope = "col";
+});
+var body = table.createTBody();
+rows.forEach(function(r) {
+    var tr = body.insertRow();
+    var target = r[4] || (r[3] === "password" || r[3] === "activate" ? r[2] : "Session");
+    [r[1], r[2], actions[r[3]] || r[3], target].forEach(function(value, i) {
+        var cell = tr.insertCell();
+        cell.setAttribute("data-label", columns[i]);
+        cell.textContent = value;
+    });
+});
+if (rows.length === 50) {
+    g5.adminButton(s.panel, "Older entries", function() {
+        g5.adminGo("logs", {cursor:rows[49][0]});
+    });
+}]]></functionCode>
 </item>
 <item name="eventList" type="20">
 <varValue /><functionParam>rows</functionParam>
@@ -1637,9 +2295,10 @@ if(rows.length===50) g5.adminButton(s.panel,"Older entries",function(){g5.adminG
 var top=g5.adminPage("Events","Only published events for the current year appear on the website.");
 g5.adminButton(top,"+ New event",function(){g5.adminGo("newForm");},"primary");
 if(!rows.length || !rows[0][0]) g5.addNode(s.panel,"p","No events yet.");
+var grid=g5.addNode(s.panel,"div",null,"event-grid");
 rows.forEach(function(r){
     if (!r[0]) return;
-    var line=g5.addNode(s.panel,"div",null,"row"), left=g5.addNode(line,"div");
+    var line=g5.addNode(grid,"article",null,"event-card"), left=g5.addNode(line,"div");
     var published=r[4]==="1";
     g5.addNode(left,"strong",r[1]);
     g5.addNode(left,"p",r[2].replace("T"," ")+" · "+r[3]);
@@ -1666,6 +2325,8 @@ g5.adminField(form,"loc","Location","text",r[3]).maxLength=300;
 g5.adminField(form,"body","Description","textarea",r[7],true).maxLength=5000;
 g5.adminField(form,"sample","Sample event","checkbox",r[5]==="1");
 g5.adminField(form,"published","Published","checkbox",r[4]==="1");
+if(row) g5.eventImageEditor(form,r);
+else g5.addNode(form,"p","Save the event first to add a cover image.");
 g5.submitAdmin(form,"Save event",row?"editEvent":"newEvent",function(){g5.adminGo("events");},{id:r[0]});
 g5.adminButton(form,"Cancel",function(){
     g5.adminCall("cancel",{},function(){g5.adminGo("events");});
@@ -1675,6 +2336,13 @@ g5.adminButton(form,"Cancel",function(){
 <varValue /><functionParam>sender</functionParam>
 <functionCode><![CDATA[var sheet=document.createElement("style");
 sheet.textContent=[
+" .audit{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:#fff;border:1px solid #d6e2dc;border-radius:14px;overflow:hidden;margin:0 0 16px;text-align:left;font-size:15px}",
+".audit th,.audit td{padding:14px 12px;vertical-align:top;overflow-wrap:anywhere}",
+".audit th{background:#154b40;color:white;font-weight:600}",
+".audit th:first-child{width:20%}.audit th:nth-child(2){width:21%}.audit th:last-child{width:34%}",
+".audit td{border-top:1px solid #e4eae7}.audit td:first-child{font-variant-numeric:tabular-nums;color:#50655d}",
+".audit tbody tr:nth-child(even){background:#f5faf7}.audit tbody tr:hover{background:#eaf4ed}",
+"@media(max-width:700px){.audit,.audit tbody,.audit tr{display:block}.audit thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.audit tr{padding:10px 12px;border-bottom:1px solid #d6e2dc}.audit td{display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px;padding:4px 0;border:0}.audit td:before{content:attr(data-label);font-weight:600;color:#154b40}}",
 "*{box-sizing:border-box}",
 "html,body,#divRoot,#ee_divRoot{width:100%!important;min-height:100vh;height:auto!important;background:#f6f6ef;color:#153f36;margin:0}",
 "#divRoot,#ee_divRoot,#ee_divRoot div{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:normal!important;font:inherit!important;overflow-wrap:anywhere}",
@@ -1697,6 +2365,9 @@ sheet.textContent=[
 "a{color:#154b40}",
 ".bar,.row,.actions,.invite{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}",
 ".bar{margin-bottom:22px}",
+".event-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}",
+".event-card{border:1px solid #dce5dc;border-radius:18px;background:white;padding:24px;display:flex;flex-direction:column;gap:10px}",
+".event-card strong{font:bold 23px Georgia;color:#154b40}.event-card .actions{margin-top:auto;justify-content:flex-start}",
 ".box,.row{padding:20px 24px;background:#fff;border:1px solid #e1e5de;border-radius:16px;margin:10px 0}",
 ".box{margin-bottom:22px}",
 ".row>div:first-child,.invite label{flex:1;min-width:180px}",
@@ -1711,6 +2382,7 @@ sheet.textContent=[
 "form button{margin:5px 8px 5px 0}",
 "code{font-family:monospace;margin:20px 0;user-select:all}",
 "@media(max-width:640px){#ee_divRoot{padding:10px 4vw 45px}.row,.box{padding:16px}#ee_menu div,button{padding:11px 12px}h1{font-size:31px!important}.actions button{flex:1}.actions{width:100%}.invite label{min-width:100%}input{max-width:100%}}",
+"#ee_divRoot [data-deleted-admin][hidden]{display:none!important}",
 "#ee_divRoot *{min-width:0}",
 "#ee_divRoot input,#ee_divRoot textarea{max-width:100%}",
 "#ee_divRoot .row>div:first-child{min-width:min(180px,100%)}",
@@ -1720,5 +2392,63 @@ sheet.textContent=[
 ].join("\n");
 document.head.appendChild(sheet);]]></functionCode>
 </item>
-</g5Items>
+<item name="invitationForm" type="20">
+<varValue /><functionParam>code</functionParam>
+<functionCode><![CDATA[
+var s=g5.adminState();
+g5.adminCall("inviteInfo",{code:code},function(rows){
+    s.root.classList.remove("signed");
+    g5.adminPage("Accept invitation","Set up your administrator account.");
+    var form=g5.addNode(s.panel,"form",null,"box");
+    g5.addNode(form,"p","Email: "+rows[0][0]);
+    g5.adminField(form,"name","Username","text");
+    g5.adminField(form,"nickname","Nickname","text").maxLength=80;
+    g5.newPasswordFields(form);
+    g5.submitAdmin(form,"Activate account","acceptInvite",function(result){
+        s.token=result[0][0];
+        sessionStorage.setItem("rufiAdmin",s.token);
+        g5.signedIn(result[0]);
+    },{code:code});
+});
+]]></functionCode></item>
+<item name="eventImageEditor" type="20"><varValue/><functionParam>form,row</functionParam><functionCode><![CDATA[
+var area=g5.addNode(form,"div",null,"image-editor");
+g5.addNode(area,"strong","Event cover image");
+g5.addNode(area,"p","Choose an image or paste one here. The image is converted to JPEG.");
+var preview=g5.addNode(area,"img");preview.alt="Event cover preview";
+preview.style.maxWidth="100%";preview.style.maxHeight="200px";preview.style.display=row[8]?"block":"none";
+if(row[8]) preview.src=row[8];
+var input=g5.addNode(area,"input");input.type="file";input.accept="image/jpeg,image/png,image/webp";
+var message=g5.addNode(area,"p");
+function choose(file){
+ if(!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size>10*1024*1024){message.textContent="Choose a JPEG, PNG or WebP under 10 MB.";return;}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  var scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  var ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  var value=canvas.toDataURL("image/jpeg",0.82).split(",")[1];
+  if(value.length>1400000){message.textContent="Image is too large after conversion.";return;}
+  message.textContent="Uploading…";g5.sendEventImage(row[0],"save",value,function(path){preview.src=path;preview.style.display="block";message.textContent="Image saved.";});
+ };
+ img.onerror=function(){URL.revokeObjectURL(url);message.textContent="Could not read this image.";};img.src=url;
+}
+input.onchange=function(){choose(input.files[0]);};
+area.tabIndex=0;area.onpaste=function(e){var files=e.clipboardData.files;if(files.length){e.preventDefault();choose(files[0]);}};
+g5.adminButton(area,"Remove image",function(){if(confirm("Remove this event image?"))g5.sendEventImage(row[0],"remove","",function(){preview.removeAttribute("src");preview.style.display="none";message.textContent="Image removed.";});});
+]]></functionCode></item>
+<item name="sendEventImage" type="20"><varValue/><functionParam>id,phase,image,done</functionParam><functionCode><![CDATA[
+var s=g5.adminState();if(s.busy)return;s.busy=true;s.root.setAttribute("aria-busy","true");
+s.imageDone=done;s.imageRequest={id:id,phase:phase,image:image,token:s.token};s.notice.textContent="Uploading image…";
+s.timer=setTimeout(function(){s.notice.textContent="No response. Reload before retrying.";},30000);
+eventImage();
+]]></functionCode></item>
+<item name="eventImageResult" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[
+var s=g5.adminState();clearTimeout(s.timer);s.busy=false;s.root.removeAttribute("aria-busy");s.notice.textContent="";
+if(result.status==="ok")s.imageDone(result.value);
+else if(result.status==="expired"){g5.loginForm(false);s.notice.textContent="Your session ended. Please sign in.";}
+else s.notice.textContent="Image could not be saved. Check the file and try again.";
+s.imageDone=null;
+]]></functionCode></item></g5Items>
 </page>

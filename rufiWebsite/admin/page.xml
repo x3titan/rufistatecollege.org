@@ -1,5 +1,5 @@
 <page>
-  <controls count="11">
+  <controls count="12">
 <control type="DivRoot" pathname="/divRoot">
 <left>0</left><top>0</top><width>1100</width><height>900</height>
 <onCreate>g5.adminStyles(sender);</onCreate><onControlLoad>g5.initAdmin();</onControlLoad><pageHead><![CDATA[<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">]]></pageHead>
@@ -24,6 +24,7 @@
 <left>185</left><top>0</top><width>180</width><height>52</height>
 <text>Administrators</text><onClick>g5.adminGo("admins");</onClick>
 </control>
+<control type="Panel" pathname="/divRoot/menu/volunteers"><left>350</left><top>0</top><width>160</width><height>52</height><text>Volunteers</text><onClick>g5.loadVolunteers();</onClick></control>
 <control type="Panel" pathname="/divRoot/menu/logs">
 <left>370</left><top>0</top><width>180</width><height>52</height>
 <text>Activity log</text><onClick>g5.adminGo("logs");</onClick>
@@ -45,7 +46,7 @@
 
 </control>
 </controls>
-<taskSet count="2">
+<taskSet count="4">
 <taskSetItem name="adminRequest">
 <script1><![CDATA[var state=g5.adminState();
 eio.appendString32(JSON.stringify(state.pending));
@@ -2009,9 +2010,82 @@ try {
 eio.appendString32(JSON.stringify(response));
 ]]></script2>
 <script3><![CDATA[g5.eventImageResult(JSON.parse(eio.readString32()));]]></script3>
-</taskSetItem></taskSet>
+</taskSetItem><taskSetItem name="listRegistrations"><script1><![CDATA[eio.appendString32(JSON.stringify(g5.adminState().registrationRequest));]]></script1><script2><![CDATA[
+var out={status:"error",rows:[]};
+try {
+ var p=JSON.parse(eio.readString32()), op=String(p.op||""),id=String(p.id||"");
+ if(!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>2147483647||!(/^(register|list)$/.test(op)))throw "invalid";
+ var args={op:op,eventId:id};
+ if(op==="list"){
+  args.token=String(p.token||"");
+  if(!/^[A-F0-9]{64}$/.test(args.token))throw "invalid";
+ }else{
+  args.name=String(p.name||"").trim();args.email=String(p.email||"").trim();args.phone=String(p.phone||"").trim();
+  args.count=String(p.count||"");args.ride=p.ride===true?"1":"0";args.remote=String(request.getRemoteAddr()||"");
+  if(!args.name||args.name.length>120||args.email.length>254||!/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(args.email)||
+    args.phone.length>40||!/^(?:[1-9]|1[0-9]|20)$/.test(args.count)||!args.remote||args.remote.length>128)throw "invalid";
+ }
+ function hex(text){var result="0x";for(var i=0;i<text.length;i++){var h=("0000"+text.charCodeAt(i).toString(16)).slice(-4);result+=h.slice(2)+h.slice(0,2);}return result;}
+ var sql="",params=[];
+ Object.keys(args).forEach(function(key){sql+="DECLARE @v"+key+" nvarchar(max)=CONVERT(nvarchar(max),"+hex(args[key])+");";params.push("@"+key+"=@v"+key);});
+ var result=db.executeQuery("DB",sql+"EXEC dbo.EventRegistrationRequest "+params.join(","));
+ if(result==null)throw "database";
+ out.status=op==="list"?"row":"error";
+ while(db.read(result)){
+  var status=db.getString(result,"S");
+  if(status!=="row"){out.status=status;break;}
+  var row=[];for(var k=0;k<6;k++)row.push(db.getString(result,"ABCDEF".charAt(k)));
+  out.rows.push(row);
+ }
+} catch(e) {out={status:"error",rows:[]};}
+eio.appendString32(JSON.stringify(out));
+]]></script2><script3><![CDATA[g5.showRegistrationsResult(JSON.parse(eio.readString32()));]]></script3></taskSetItem><taskSetItem name="volunteerTask"><script1><![CDATA[eio.appendString32(JSON.stringify(g5.adminState().volunteerRequest));g5.adminState().volunteerRequest=null;]]></script1><script2><![CDATA[
+var answer={status:"error",rows:[]};
+try{
+ var p=JSON.parse(eio.readString32()),op=String(p.op||""),token=String(p.token||"");
+ if(!/^(public|list|save|delete|image|removeImage)$/.test(op))throw "invalid";
+ if(op!=="public"&&!/^[A-F0-9]{64}$/.test(token))throw "invalid";
+ var args={op:op,token:token};
+ if(/^(save|delete|image|removeImage)$/.test(op)){
+  args.id=String(p.id||"0");if(!/^(0|[1-9][0-9]{0,9})$/.test(args.id)||Number(args.id)>2147483647)throw "invalid";
+ }
+ if(op==="save"){
+  args.name=String(p.name||"").trim();args.bio=String(p.bio||"").trim();args.contact=String(p.contact||"").trim();
+  args.sort=String(p.sort||"0");args.published=p.published===true?"1":"0";
+  if(!args.name||args.name.length>120||!args.bio||args.bio.length>2000||args.contact.length>254||!/^-?\d{1,6}$/.test(args.sort))throw "invalid";
+ }
+ function hex(v){var r="0x";for(var i=0;i<v.length;i++){var h=("0000"+v.charCodeAt(i).toString(16)).slice(-4);r+=h.slice(2)+h.slice(0,2);}return r;}
+ function call(obj){
+  var sql="",fields=[];Object.keys(obj).forEach(function(k){sql+="DECLARE @v"+k+" nvarchar(max)=CONVERT(nvarchar(max),"+hex(String(obj[k]))+");";fields.push("@"+k+"=@v"+k);});
+  var result=db.executeQuery("DB",sql+"EXEC dbo.VolunteerRequest "+fields.join(",")),rows=[],status=(obj.op==="list"||obj.op==="public")?"volunteer":"error";
+  if(result==null)throw "database";
+  while(db.read(result)){
+   status=db.getString(result,"S");
+   if(status!=="volunteer"){var row=[];if(status==="ok"){row.push(db.getString(result,"A"));row.push(db.getString(result,"B"));}rows.push(row);break;}
+   var row=[];for(var j=0;j<(obj.op==="public"?5:7);j++)row.push(db.getString(result,"ABCDEFG".charAt(j)));rows.push(row);
+  }
+  return {status:status,rows:rows};
+ }
+ if(op==="image"){
+  var image=String(p.image||"");
+  if(image.length>1400000||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(image)||image.length%4!==0)throw "invalid";
+  var reserved=call({op:"reserve",token:token,id:args.id});
+  if(reserved.status!=="ok")answer=reserved;
+  else {
+   var n=Number(reserved.rows[0][0]);
+   if(!Number.isSafeInteger(n)||n<1||n>999999999999)throw "invalid";
+   var folder=("000000"+Math.floor((n-1)/1000)).slice(-6),file=("000000000000"+n).slice(-12)+".jpg";
+   var path="D:\\core\\www\\rufiUploads\\volunteers\\"+folder+"\\"+file;
+   if(!es.saveBase64AsFile(path,image))throw "write";
+   answer=call({op:"image",token:token,id:args.id,imageId:String(n)});
+   if(answer.status!=="ok")es.fileDelete(path);
+  }
+ }else answer=call(args);
+}catch(e){answer={status:"error",rows:[]};}
+eio.appendString32(JSON.stringify(answer));
+]]></script2><script3><![CDATA[g5.volunteerResult(JSON.parse(eio.readString32()));]]></script3></taskSetItem></taskSet>
 <gridLines count="0" />
-<g5Items count="22">
+<g5Items count="30">
 <item name="initAdmin" type="20">
 <varValue /><functionParam></functionParam>
 <functionCode><![CDATA[setTimeout(function() {
@@ -2021,7 +2095,7 @@ eio.appendString32(JSON.stringify(response));
     var root = ee.getControl("divRoot");
     var state = root.admin = { root:root, panel:ee.getControl("workspace"), notice:ee.getControl("message"),
         user:ee.getControl("identity"), nav:ee.getControl("menu"), token:sessionStorage.getItem("rufiAdmin") || "" };
-    ["brand","identity","admins","events","logs","account","logout","message"].forEach(function(name) {
+    ["brand","identity","admins","events","volunteers","logs","account","logout","message"].forEach(function(name) {
         var node = ee.getControl(name);
         node.textContent = node.textContent.trim();
         if (node.parentNode === state.nav) {
@@ -2264,7 +2338,9 @@ var actions = {
     password: "Changed password", login: "Signed in", logout: "Signed out",
     newEvent: "Created event", editEvent: "Updated event",
     publishEvent: "Published event", hideEvent: "Hid event",
-    eventImage: "Updated event image", eventImageRemoved: "Removed event image"
+    eventImage: "Updated event image", eventImageRemoved: "Removed event image",
+    volunteersave: "Saved volunteer", volunteerdelete: "Deleted volunteer",
+    volunteerimage: "Updated volunteer photo", volunteerremoveImage: "Removed volunteer photo"
 };
 var table = g5.addNode(s.panel, "table", null, "audit");
 table.setAttribute("aria-label", "Activity log");
@@ -2292,7 +2368,7 @@ if (rows.length === 50) {
 <item name="eventList" type="20">
 <varValue /><functionParam>rows</functionParam>
 <functionCode><![CDATA[var s=g5.adminState();
-var top=g5.adminPage("Events","Only published events for the current year appear on the website.");
+var top=g5.adminPage("Events","Published upcoming events and this year's past events appear on the website.");
 g5.adminButton(top,"+ New event",function(){g5.adminGo("newForm");},"primary");
 if(!rows.length || !rows[0][0]) g5.addNode(s.panel,"p","No events yet.");
 var grid=g5.addNode(s.panel,"div",null,"event-grid");
@@ -2302,9 +2378,10 @@ rows.forEach(function(r){
     var published=r[4]==="1";
     g5.addNode(left,"strong",r[1]);
     g5.addNode(left,"p",r[2].replace("T"," ")+" · "+r[3]);
-    g5.addNode(left,"span",(published?"Published":"Draft")+(r[5]==="1"?" · Sample":""),"badge");
+    g5.addNode(left,"span",published?"Published":"Draft","badge");
     var actions=g5.addNode(line,"div",null,"actions");
     g5.adminButton(actions,"Edit",function(){g5.adminGo("viewEvent",{id:r[0]});});
+    g5.adminButton(actions,"Registrations",function(){g5.showRegistrations(r[0],r[1]);});
     g5.adminButton(actions,published?"Hide":"Publish",function(){
         if(confirm((published?"Hide ":"Publish ")+r[1]+"?")) {
             g5.adminCall(published?"hideEvent":"publishEvent",{id:r[0]},function(){g5.adminGo("events");});
@@ -2323,7 +2400,6 @@ g5.adminField(form,"start","Starts","datetime-local",r[2]);
 g5.adminField(form,"finish","Ends (optional)","datetime-local",r[6],true);
 g5.adminField(form,"loc","Location","text",r[3]).maxLength=300;
 g5.adminField(form,"body","Description","textarea",r[7],true).maxLength=5000;
-g5.adminField(form,"sample","Sample event","checkbox",r[5]==="1");
 g5.adminField(form,"published","Published","checkbox",r[4]==="1");
 if(row) g5.eventImageEditor(form,r);
 else g5.addNode(form,"p","Save the event first to add a cover image.");
@@ -2450,5 +2526,74 @@ if(result.status==="ok")s.imageDone(result.value);
 else if(result.status==="expired"){g5.loginForm(false);s.notice.textContent="Your session ended. Please sign in.";}
 else s.notice.textContent="Image could not be saved. Check the file and try again.";
 s.imageDone=null;
+]]></functionCode></item><item name="showRegistrations" type="20"><varValue/><functionParam>id,title</functionParam><functionCode><![CDATA[
+var s=g5.adminState();if(s.busy)return;
+s.registrationRequest={op:"list",id:id,token:s.token};s.registrationTitle=title;
+s.busy=true;s.root.setAttribute("aria-busy","true");s.notice.textContent="Loading registrations…";
+listRegistrations();
+]]></functionCode></item><item name="showRegistrationsResult" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[
+var s=g5.adminState();s.busy=false;s.root.removeAttribute("aria-busy");s.notice.textContent="";
+if(result.status==="expired"){g5.loginForm(false);s.notice.textContent="Your session ended.";return;}
+if(result.status!=="row"){s.notice.textContent="Could not load registrations.";return;}
+var bar=g5.adminPage("Registrations",s.registrationTitle);
+g5.adminButton(bar,"Back to events",function(){g5.adminGo("events");});
+if(!result.rows.length){g5.addNode(s.panel,"p","No registrations yet.");return;}
+result.rows.forEach(function(r){
+ var card=g5.addNode(s.panel,"div",null,"row"),text=g5.addNode(card,"div");
+ g5.addNode(text,"strong",r[0]);g5.addNode(text,"p",r[1]+(r[2]?" · "+r[2]:""));
+ g5.addNode(text,"p",r[3]+" people · "+(r[4]==="1"?"Needs a ride":"No ride requested")+" · "+r[5]);
+});
+]]></functionCode></item><item name="volunteerCall" type="20"><varValue/><functionParam>request,done</functionParam><functionCode><![CDATA[
+var s=g5.adminState();if(s.busy)return;s.busy=true;s.root.setAttribute("aria-busy","true");
+s.notice.textContent="Working…";request.token=s.token;s.volunteerRequest=request;s.volunteerDone=done;volunteerTask();
+]]></functionCode></item><item name="volunteerResult" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[
+var s=g5.adminState();s.busy=false;s.root.removeAttribute("aria-busy");s.notice.textContent="";
+var done=s.volunteerDone;s.volunteerDone=null;
+if(result.status==="expired"){g5.loginForm(false);s.notice.textContent="Your session ended.";return;}
+if(result.status!=="ok"&&result.status!=="volunteer"){s.notice.textContent="Could not save changes. Please try again.";return;}
+if(done)done(result.rows);
+]]></functionCode></item><item name="loadVolunteers" type="20"><varValue/><functionParam></functionParam><functionCode><![CDATA[
+g5.volunteerCall({op:"list"},function(rows){g5.volunteerList(rows);});
+]]></functionCode></item><item name="volunteerList" type="20"><varValue/><functionParam>rows</functionParam><functionCode><![CDATA[
+var s=g5.adminState(),bar=g5.adminPage("Volunteers","Only published profiles are visible on the website.");
+g5.adminButton(bar,"+ New volunteer",function(){g5.volunteerForm(null);},"primary");
+var grid=g5.addNode(s.panel,"div",null,"event-grid");
+rows.forEach(function(row){
+ var card=g5.addNode(grid,"article",null,"event-card");
+ if(row[4]){var img=g5.addNode(card,"img");img.src=row[4];img.alt="";img.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:10px";}
+ g5.addNode(card,"strong",row[1]);g5.addNode(card,"p",row[2]);g5.addNode(card,"p",row[3]);
+ g5.addNode(card,"span",row[6]==="1"?"Published":"Draft","badge");
+ g5.adminButton(card,"Edit",function(){g5.volunteerForm(row);});
+ g5.adminButton(card,"Delete",function(){if(confirm("Remove "+row[1]+"?"))g5.volunteerCall({op:"delete",id:row[0]},function(){g5.loadVolunteers();});},"danger");
+});
+]]></functionCode></item><item name="volunteerForm" type="20"><varValue/><functionParam>row</functionParam><functionCode><![CDATA[
+var s=g5.adminState(),r=row||[];g5.adminPage(row?"Edit volunteer":"New volunteer","Contact email is kept private and used to forward messages.");
+var f=g5.addNode(s.panel,"form",null,"box");
+g5.adminField(f,"name","Name","text",r[1]).maxLength=120;
+g5.adminField(f,"bio","Biography","textarea",r[2]).maxLength=2000;
+g5.adminField(f,"contact","Private contact email (optional)","email",r[3],true).maxLength=254;
+var sort=g5.adminField(f,"sort","Display order","number",r[5]||"0");sort.min=-999999;sort.max=999999;
+g5.adminField(f,"published","Published","checkbox",r[6]==="1");
+if(row)g5.volunteerPhoto(f,row);else g5.addNode(f,"p","Save the profile first to add a photo.");
+var submit=g5.addNode(f,"button","Save","primary");submit.type="submit";
+f.onsubmit=function(e){e.preventDefault();g5.volunteerCall({op:"save",id:r[0]||0,name:f.elements.name.value,bio:f.elements.bio.value,
+ contact:f.elements.contact.value,sort:f.elements.sort.value,published:f.elements.published.checked},function(){g5.loadVolunteers();});};
+g5.adminButton(f,"Cancel",function(){g5.loadVolunteers();});
+]]></functionCode></item><item name="volunteerPhoto" type="20"><varValue/><functionParam>form,row</functionParam><functionCode><![CDATA[
+var box=g5.addNode(form,"div");box.tabIndex=0;g5.addNode(box,"strong","Photo");g5.addNode(box,"p","Choose a JPEG, PNG or WebP, or focus here and paste an image.");
+var preview=g5.addNode(box,"img");preview.alt="Photo preview";preview.style.cssText="display:"+(row[4]?"block":"none")+";max-width:100%;max-height:200px";if(row[4])preview.src=row[4];
+var input=g5.addNode(box,"input");input.type="file";input.accept="image/jpeg,image/png,image/webp";
+function choose(file){
+ if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024){g5.adminState().notice.textContent="Choose an image under 10 MB.";return;}
+ var url=URL.createObjectURL(file),image=new Image();
+ image.onload=function(){URL.revokeObjectURL(url);var scale=Math.min(1,1200/Math.max(image.width,image.height)),canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+ var ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ var data=canvas.toDataURL("image/jpeg",.82).split(",")[1];if(data.length>1400000){g5.adminState().notice.textContent="Image is too large.";return;}
+ g5.volunteerCall({op:"image",id:row[0],image:data},function(rows){row[4]=rows[0][0];preview.src=row[4];preview.style.display="block";});
+ };image.onerror=function(){URL.revokeObjectURL(url);g5.adminState().notice.textContent="Could not read image.";};image.src=url;
+}
+input.onchange=function(){choose(input.files[0]);};box.onpaste=function(e){if(e.clipboardData.files.length){e.preventDefault();choose(e.clipboardData.files[0]);}};
+g5.adminButton(box,"Remove photo",function(){if(confirm("Remove this photo?"))g5.volunteerCall({op:"removeImage",id:row[0]},function(){row[4]="";preview.removeAttribute("src");preview.style.display="none";});});
 ]]></functionCode></item></g5Items>
 </page>

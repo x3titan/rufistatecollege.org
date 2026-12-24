@@ -236,7 +236,8 @@ BEGIN
    Operation D,ISNULL(Target,'') E,Outcome F FROM dbo.AdminLog
    WHERE (@cursor=0 OR LogId<@cursor) AND Outcome='ok'
     AND Operation IN ('bootstrap','login','logout','activate','password','createAdmin','resendInvite','deleteAdmin',
-                      'newEvent','editEvent','hideEvent','publishEvent','eventImage','eventImageRemoved')
+                      'newEvent','editEvent','hideEvent','publishEvent','eventImage','eventImageRemoved',
+                      'volunteersave','volunteerdelete','volunteerimage','volunteerremoveImage')
    ORDER BY LogId DESC;
  ELSE IF @status='ok' AND @op='events' AND EXISTS(SELECT 1 FROM dbo.Events)
   SELECT 'event' S,CONVERT(varchar,EventId) A,Title B,CONVERT(varchar(16),StartsAt,126) C,Location D,

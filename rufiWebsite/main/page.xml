@@ -767,7 +767,7 @@ sender.style.overflowWrap = "anywhere";
 sender.style.setProperty("white-space", "pre-line", "important");]]></onCreate>
     </control>
   </controls>
-    <taskSet count="1">
+    <taskSet count="4">
     <taskSetItem name="loadPublicEvents">
       <script1>eio.appendByte(1);</script1>
       <script2><![CDATA[eio.readByte();
@@ -778,8 +778,7 @@ var sql = "SELECT CONVERT(varchar(12),EventId) AS eventKey, Title, " +
     "CASE WHEN IsSample=1 THEN '1' ELSE '0' END AS sampleFlag, " +
     "CASE WHEN COALESCE(EndsAt,StartsAt)<GETDATE() THEN '1' ELSE '0' END AS pastFlag " +
     "FROM dbo.Events WHERE IsPublished=1 " +
-    "AND StartsAt>=DATEFROMPARTS(YEAR(GETDATE()),1,1) " +
-    "AND StartsAt<DATEFROMPARTS(YEAR(GETDATE())+1,1,1) " +
+    "AND (COALESCE(EndsAt,StartsAt)>=GETDATE() OR StartsAt>=DATEFROMPARTS(YEAR(GETDATE()),1,1)) " +
     "ORDER BY StartsAt,EventId";
 var rows = db.executeQuery("DB", sql);
 if (rows == null) {
@@ -794,9 +793,100 @@ eio.appendDataSet(rows, "eventKey,Title,localStart,Location,eventDetails,sampleF
     g5.eventLoadFailed();
 }]]></script3>
     </taskSetItem>
-  </taskSet>
+  <taskSetItem name="registerEvent"><script1><![CDATA[eio.appendString32(JSON.stringify(g5.registrationRequest));g5.registrationRequest=null;]]></script1><script2><![CDATA[
+var out={status:"error",rows:[]};
+try {
+ var p=JSON.parse(eio.readString32()), op=String(p.op||""),id=String(p.id||"");
+ if(!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>2147483647||!(/^(register|list)$/.test(op)))throw "invalid";
+ var args={op:op,eventId:id};
+ if(op==="list"){
+  args.token=String(p.token||"");
+  if(!/^[A-F0-9]{64}$/.test(args.token))throw "invalid";
+ }else{
+  args.name=String(p.name||"").trim();args.email=String(p.email||"").trim();args.phone=String(p.phone||"").trim();
+  args.count=String(p.count||"");args.ride=p.ride===true?"1":"0";args.remote=String(request.getRemoteAddr()||"");
+  if(!args.name||args.name.length>120||args.email.length>254||!/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(args.email)||
+    args.phone.length>40||!/^(?:[1-9]|1[0-9]|20)$/.test(args.count)||!args.remote||args.remote.length>128)throw "invalid";
+ }
+ function hex(text){var result="0x";for(var i=0;i<text.length;i++){var h=("0000"+text.charCodeAt(i).toString(16)).slice(-4);result+=h.slice(2)+h.slice(0,2);}return result;}
+ var sql="",params=[];
+ Object.keys(args).forEach(function(key){sql+="DECLARE @v"+key+" nvarchar(max)=CONVERT(nvarchar(max),"+hex(args[key])+");";params.push("@"+key+"=@v"+key);});
+ var result=db.executeQuery("DB",sql+"EXEC dbo.EventRegistrationRequest "+params.join(","));
+ if(result==null)throw "database";
+ out.status=op==="list"?"row":"error";
+ while(db.read(result)){
+  var status=db.getString(result,"S");
+  if(status!=="row"){out.status=status;break;}
+  var row=[];for(var k=0;k<6;k++)row.push(db.getString(result,"ABCDEF".charAt(k)));
+  out.rows.push(row);
+ }
+} catch(e) {out={status:"error",rows:[]};}
+eio.appendString32(JSON.stringify(out));
+]]></script2><script3><![CDATA[g5.registrationResult(JSON.parse(eio.readString32()));]]></script3></taskSetItem><taskSetItem name="volunteerTask"><script1><![CDATA[eio.appendString32(JSON.stringify({op:"public"}));]]></script1><script2><![CDATA[
+var answer={status:"error",rows:[]};
+try{
+ var p=JSON.parse(eio.readString32()),op=String(p.op||""),token=String(p.token||"");
+ if(!/^(public|list|save|delete|image|removeImage)$/.test(op))throw "invalid";
+ if(op!=="public"&&!/^[A-F0-9]{64}$/.test(token))throw "invalid";
+ var args={op:op,token:token};
+ if(/^(save|delete|image|removeImage)$/.test(op)){
+  args.id=String(p.id||"0");if(!/^(0|[1-9][0-9]{0,9})$/.test(args.id)||Number(args.id)>2147483647)throw "invalid";
+ }
+ if(op==="save"){
+  args.name=String(p.name||"").trim();args.bio=String(p.bio||"").trim();args.contact=String(p.contact||"").trim();
+  args.sort=String(p.sort||"0");args.published=p.published===true?"1":"0";
+  if(!args.name||args.name.length>120||!args.bio||args.bio.length>2000||args.contact.length>254||!/^-?\d{1,6}$/.test(args.sort))throw "invalid";
+ }
+ function hex(v){var r="0x";for(var i=0;i<v.length;i++){var h=("0000"+v.charCodeAt(i).toString(16)).slice(-4);r+=h.slice(2)+h.slice(0,2);}return r;}
+ function call(obj){
+  var sql="",fields=[];Object.keys(obj).forEach(function(k){sql+="DECLARE @v"+k+" nvarchar(max)=CONVERT(nvarchar(max),"+hex(String(obj[k]))+");";fields.push("@"+k+"=@v"+k);});
+  var result=db.executeQuery("DB",sql+"EXEC dbo.VolunteerRequest "+fields.join(",")),rows=[],status=(obj.op==="list"||obj.op==="public")?"volunteer":"error";
+  if(result==null)throw "database";
+  while(db.read(result)){
+   status=db.getString(result,"S");
+   if(status!=="volunteer"){var row=[];if(status==="ok"){row.push(db.getString(result,"A"));row.push(db.getString(result,"B"));}rows.push(row);break;}
+   var row=[];for(var j=0;j<(obj.op==="public"?5:7);j++)row.push(db.getString(result,"ABCDEFG".charAt(j)));rows.push(row);
+  }
+  return {status:status,rows:rows};
+ }
+ if(op==="image"){
+  var image=String(p.image||"");
+  if(image.length>1400000||!/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(image)||image.length%4!==0)throw "invalid";
+  var reserved=call({op:"reserve",token:token,id:args.id});
+  if(reserved.status!=="ok")answer=reserved;
+  else {
+   var n=Number(reserved.rows[0][0]);
+   if(!Number.isSafeInteger(n)||n<1||n>999999999999)throw "invalid";
+   var folder=("000000"+Math.floor((n-1)/1000)).slice(-6),file=("000000000000"+n).slice(-12)+".jpg";
+   var path="D:\\core\\www\\rufiUploads\\volunteers\\"+folder+"\\"+file;
+   if(!es.saveBase64AsFile(path,image))throw "write";
+   answer=call({op:"image",token:token,id:args.id,imageId:String(n)});
+   if(answer.status!=="ok")es.fileDelete(path);
+  }
+ }else answer=call(args);
+}catch(e){answer={status:"error",rows:[]};}
+eio.appendString32(JSON.stringify(answer));
+]]></script2><script3><![CDATA[g5.renderVolunteers(JSON.parse(eio.readString32()));]]></script3></taskSetItem><taskSetItem name="contactVolunteer">
+<script1><![CDATA[eio.appendString32(JSON.stringify(g5.volunteerContactRequest));g5.volunteerContactRequest=null;]]></script1>
+<script2><![CDATA[
+var out={status:"error"};
+try{
+ var p=JSON.parse(eio.readString32()),id=String(p.id||""),name=String(p.name||"").trim(),
+ email=String(p.email||"").trim(),message=String(p.message||"").trim(),remote=String(request.getRemoteAddr()||"");
+ if(!/^[1-9][0-9]{0,9}$/.test(id)||Number(id)>2147483647||!name||name.length>120||message.length<1||message.length>2000||
+ email.length>254||!/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(email)||!remote||remote.length>128)throw "invalid";
+ function hex(v){var r="0x";for(var i=0;i<v.length;i++){var h=("0000"+v.charCodeAt(i).toString(16)).slice(-4);r+=h.slice(2)+h.slice(0,2);}return r;}
+ var args={op:"contact",id:id,visitorName:name,visitorEmail:email,message:message,remote:remote},sql="",params=[];
+ Object.keys(args).forEach(function(k){sql+="DECLARE @v"+k+" nvarchar(max)=CONVERT(nvarchar(max),"+hex(String(args[k]))+");";params.push("@"+k+"=@v"+k);});
+ var result=db.executeQuery("DB",sql+"EXEC dbo.VolunteerRequest "+params.join(","));
+ if(result!=null&&db.read(result))out.status=db.getString(result,"S");
+}catch(e){out.status="error";}
+eio.appendString32(JSON.stringify(out));
+]]></script2>
+<script3><![CDATA[g5.volunteerContactResult(JSON.parse(eio.readString32()));]]></script3>
+</taskSetItem></taskSet>
   <gridLines count="0" />
-  <g5Items count="21">
+  <g5Items count="26">
     <item name="initPageStyles" type="20">
       <varValue />
       <functionParam>sender</functionParam>
@@ -862,7 +952,14 @@ sheet.textContent = [
     "#ee_divRoot :is(#ee_eventTitle,#ee_localTitle,#ee_aboutTitle,#ee_formTitle){font:normal clamp(40px,4vw,62px)/1.1 Georgia!important;letter-spacing:-.04em}",
     "#ee_divRoot :is(#ee_about,#ee_footer){background:#154b40;color:#fff9eb!important}",
     "#ee_divRoot [id^=ee_theme]{font:32px Georgia;color:#b34825;border-top:1px solid #c9d4c9;padding-top:21px;grid-row:2}",
+    "#volunteer-section .volunteer-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}",
+    "#volunteer-section .volunteer-card{display:flex;flex-direction:column;aspect-ratio:1 / 1.618;min-width:0;overflow:hidden;border:1px solid #dce5dc;border-radius:16px;background:white}",
+    "#ee_divRoot #volunteer-section .volunteer-photo{display:block;width:100%!important;height:55%!important;flex:0 0 55%;object-fit:cover;background:#e3ece4}",
+    "#volunteer-section .volunteer-name{margin:16px 18px 6px;font:bold 22px Georgia}",
+    "#volunteer-section .volunteer-bio{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;overflow-wrap:anywhere;margin:0 18px;font-size:15px;line-height:1.45}",
+    "#volunteer-section .volunteer-contact{align-self:flex-start;margin:10px 18px 16px;padding:10px 20px;border:0;border-radius:30px;background:#154b40;color:white;font-weight:bold;cursor:pointer}",
     "@media(max-width:820px){",
+    "    #volunteer-section .volunteer-grid{grid-template-columns:minmax(0,1fr)}",
     "    #ee_divRoot :is(#ee_headline,#ee_accent){font-size:clamp(58px,15vw,84px)!important}",
     "    #ee_events,#ee_local,#ee_about{display:flex;flex-wrap:wrap;gap:14px;padding-block:40px}",
     "    #ee_divRoot [id^=ee_theme]{margin-top:12px}",
@@ -932,6 +1029,7 @@ setTimeout(function() {
     g5.initContactForm(showDialog);
     g5.initEventCards(showDialog);
     g5.initHomeNavigation();
+    volunteerTask();
 }, 0);]]></functionCode>
     </item>
     <item name="homeControl" type="20">
@@ -1055,7 +1153,7 @@ var match=location.hash.match(/^#event-([0-9]+)$/);
 if(match){
     var selected=rows.find(function(r){return r.id===match[1];});
     if(selected){section.showPast=selected.past;g5.renderEvents();g5.openEvent(selected);}
-    else {g5.homeControl("note").textContent="This event is unavailable or is not in the current year.";g5.homeControl("events").scrollIntoView();}
+    else {g5.homeControl("note").textContent="This event is unavailable.";g5.homeControl("events").scrollIntoView();}
 }]]></functionCode>
     </item>
     <item name="renderEvents" type="20">
@@ -1077,8 +1175,8 @@ if (!rows.length) {
     note.textContent = past ? "No past events this year." : "No upcoming events this year.";
     return;
 }
-var samples = rows.every(function(row) { return row.sample; });
-note.textContent = samples ? "Example calendar · Sample events only" : "All times are Eastern.";
+var samples = false;
+note.textContent = "All times are Eastern.";
 var fragment = document.createDocumentFragment();
 rows.forEach(function(row) {
     fragment.appendChild(g5.createEventCard(row, !samples));
@@ -1097,7 +1195,7 @@ card.tabIndex = 0;
 ["month", "day", "title", "time", "place"].forEach(function(field) {
     var child = card.querySelector("#ee_" + field + "Field");
     child.removeAttribute("id");
-    child.textContent = (field === "title" && mixed && row.sample ? "Sample · " : "") + row[field];
+    child.textContent = row[field];
 });
 if(row.image) {
  var picture=document.createElement("img");picture.src=row.image;picture.alt="";picture.loading="lazy";picture.className="event-image";card.appendChild(picture);
@@ -1115,7 +1213,7 @@ return card;]]></functionCode>
       <varValue />
       <functionParam>row</functionParam>
       <functionCode><![CDATA[g5.homeControl("formTitle").textContent = row.title;
-g5.homeControl("hint").textContent = row.sample ? "Sample event · Registration unavailable" : "Eastern time";
+g5.homeControl("hint").textContent = "Eastern time";
 g5.homeControl("draft").hidden = true;
 var info = g5.homeControl("info");
 info.hidden = false;
@@ -1141,7 +1239,79 @@ share.onclick=async function(){
  window.prompt("Copy this event link",url);
 };
 info.appendChild(share);
+if(!row.past) {
+ var register=document.createElement("button");register.type="button";register.textContent="Register";
+ register.style.display="block";register.style.marginTop="12px";
+ register.onclick=function(){g5.showRegistration(row);};info.appendChild(register);
+}
 g5.homeControl("events").showDialog(true);]]></functionCode>
     </item>
-  </g5Items>
+  <item name="showRegistration" type="20"><varValue/><functionParam>row</functionParam><functionCode><![CDATA[
+var info=g5.homeControl("info");info.textContent="";
+g5.homeControl("hint").textContent="Register for "+row.title;
+var form=document.createElement("form");info.appendChild(form);
+function field(name,label,type,required){var wrap=document.createElement("label");wrap.textContent=label;var input=document.createElement("input");input.name=name;input.type=type;input.required=required;wrap.appendChild(input);form.appendChild(wrap);return input;}
+field("name","Full name","text",true).maxLength=120;
+field("email","Email","email",true).maxLength=254;
+field("phone","Phone (optional)","tel",false).maxLength=40;
+var count=field("count","Number of people","number",true);count.min=1;count.max=20;count.value=1;
+var ride=field("ride","I need a ride","checkbox",false);
+var button=document.createElement("button");button.type="submit";button.textContent="Submit registration";form.appendChild(button);
+var message=document.createElement("p");message.setAttribute("role","status");form.appendChild(message);
+form.onsubmit=function(e){e.preventDefault();if(g5.registrationBusy)return;
+ g5.registrationBusy=true;button.disabled=true;message.textContent="Submitting…";
+ g5.registrationRequest={op:"register",id:row.id,name:form.elements.name.value,email:form.elements.email.value,
+  phone:form.elements.phone.value,count:form.elements.count.value,ride:ride.checked};
+ g5.registrationCallback=function(result){g5.registrationBusy=false;button.disabled=false;
+  if(result.status==="ok"){form.textContent="Your registration was received.";return;}
+  message.textContent=result.status==="limited"?"Too many attempts. Please try again later.":
+   result.status==="unavailable"?"Registration is no longer available.":"Could not submit. Check your details and try again.";
+ };
+ registerEvent();
+};
+]]></functionCode></item><item name="registrationResult" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[if(g5.registrationCallback){var callback=g5.registrationCallback;g5.registrationCallback=null;callback(result);}]]></functionCode></item><item name="renderVolunteers" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[
+var root=g5.homeControl("local"),old=document.getElementById("volunteer-section");
+if(old)old.remove();
+if(result.status!=="volunteer"||!result.rows.length)return;
+var section=document.createElement("section");section.id="volunteer-section";section.style.gridColumn="1/-1";section.style.flexBasis="100%";
+var title=document.createElement("h2");title.textContent="Meet our volunteers";title.style.font="normal 38px Georgia";section.appendChild(title);
+var grid=document.createElement("div");grid.className="volunteer-grid";section.appendChild(grid);
+result.rows.forEach(function(row){
+ var card=document.createElement("article");card.className="volunteer-card";
+ if(row[4]){var img=document.createElement("img");img.src=row[4];img.alt=row[1];img.loading="lazy";img.className="volunteer-photo";card.appendChild(img);}
+ else {var placeholder=document.createElement("div");placeholder.className="volunteer-photo";placeholder.setAttribute("aria-hidden","true");card.appendChild(placeholder);}
+ var name=document.createElement("h3");name.textContent=row[1];name.className="volunteer-name";card.appendChild(name);
+ var bio=document.createElement("p");bio.textContent=row[2];bio.className="volunteer-bio";bio.tabIndex=0;bio.setAttribute("aria-label","Biography of "+row[1]);card.appendChild(bio);
+ if(row[3]==="1"){
+  var button=document.createElement("button");button.type="button";button.textContent="Contact";
+  button.setAttribute("aria-label","Contact "+row[1]);button.className="volunteer-contact";
+  button.onclick=function(){g5.openVolunteerContact(row);};card.appendChild(button);
+ }
+ grid.appendChild(card);
+});root.appendChild(section);
+]]></functionCode></item>
+<item name="openVolunteerContact" type="20"><varValue/><functionParam>row</functionParam><functionCode><![CDATA[
+var info=g5.homeControl("info"),dlg=g5.homeControl("dialog");
+g5.homeControl("formTitle").textContent="Contact "+row[1];g5.homeControl("hint").textContent="Your message will be sent to this volunteer.";
+g5.homeControl("draft").hidden=true;info.hidden=false;info.textContent="";
+var form=document.createElement("form");info.appendChild(form);
+function field(label,name,type,max){var wrap=document.createElement("label");wrap.textContent=label;var input=document.createElement(type==="textarea"?"textarea":"input");if(type!=="textarea")input.type=type;input.name=name;input.required=true;input.maxLength=max;wrap.appendChild(input);form.appendChild(wrap);return input;}
+field("Your name","visitorName","text",120);field("Your email","visitorEmail","email",254);field("Message","visitorMessage","textarea",2000);
+var button=document.createElement("button");button.type="submit";button.textContent="Send message";form.appendChild(button);
+var message=document.createElement("p");message.setAttribute("role","status");form.appendChild(message);
+form.onsubmit=function(e){e.preventDefault();if(g5.volunteerContactBusy)return;
+ g5.volunteerContactBusy=true;button.disabled=true;message.textContent="Sending…";
+ g5.volunteerContactRequest={id:row[0],name:form.elements.visitorName.value,email:form.elements.visitorEmail.value,message:form.elements.visitorMessage.value};
+ g5.volunteerContactCallback=function(result){g5.volunteerContactBusy=false;button.disabled=false;
+  if(result.status==="ok"){form.textContent="Your message was submitted for delivery.";return;}
+  message.textContent=result.status==="limited"?"Too many attempts. Please try again later.":result.status==="unavailable"?"This volunteer is not available.":"Could not send your message. Please try again.";
+ };
+ contactVolunteer();
+};
+g5.homeControl("events").showDialog(true);
+]]></functionCode></item>
+<item name="volunteerContactResult" type="20"><varValue/><functionParam>result</functionParam><functionCode><![CDATA[
+if(g5.volunteerContactCallback){var callback=g5.volunteerContactCallback;g5.volunteerContactCallback=null;callback(result);}
+]]></functionCode></item>
+</g5Items>
 </page>

@@ -4,6 +4,14 @@
 
 ## 学习索引
 
+志愿者联系方式改为私有邮箱。公开 `VolunteerRequest('public')` 的 D 列仅返回是否可联系的标记，邮箱只在管理员列表和数据库端使用。首页 `contactVolunteer` 事务集由服务端获取来源地址并转发留言，`dbo.VolunteerRequest('contact')` 查询已发布志愿者的邮箱并调用 `dbo.SendRufiMail`。同来源 10 分钟限 5 次，代理地址共享时可能影响多个访客。邮件入队不保证送达，Database Mail 保存邮件正文。模拟 SQL 发信与限流、浏览器表单已验证，实际转发待验证。
+
+志愿者管理使用首页和后台各自的 `volunteerTask`，均调用 `dbo.VolunteerRequest`。公开操作只返回已发布资料，修改及照片操作在数据库端验证管理员会话。图片使用现有序列号，保存到 `/uploads/volunteers/`。已通过实际 ePage 事务集验证新增草稿、上传图片、HTTPS 读取、发布后公开可见及删除后不可见。测试资料、账号、会话和图片已清理，操作日志保留。浏览器已用模拟数据检查电脑和手机布局。
+
+活动报名使用 `main/page.xml` 的 `registerEvent` 和 `admin/page.xml` 的 `listRegistrations` 事务集。SQL 过程 `dbo.EventRegistrationRequest` 对提交检查活动发布与时间，并限制来源提交频率。报名列表在数据库端验证管理员会话。SQL 已用回滚事务验证写入和越权拒绝；浏览器提交界面用模拟回执验证，真实访客提交及通过有效管理员会话查看尚待端到端验证。eServer 的 `request.getRemoteAddr()` 如果返回代理地址，多个用户可能共享限流配额，应结合部署拓扑核对。
+
+通过只读反射检查本机 eServer 的 `ScriptRequest`，发现 `request.getRemoteAddr()`、`getRemoteHost()`、`getRemoteBrowser()` 等服务端方法。其值是否为访客真实地址取决于代理拓扑，不能未经验证就作为独立的防滥用依据。活动报名和留言草稿 `doc/005-community.sql` 已在回滚事务中验证基础数据写入，尚未部署。
+
 活动图片的实际上传范例见 `admin/page.xml` 中的 `eventImage` 事务集。Script 1 用 String32 传 JSON，Script 2 先经数据库验证会话并分配序号，再用 `es.saveBase64AsFile` 写入指定 JPEG，最后通过数据库确认关联。已在本机实际验证自动创建父目录及虚拟目录 HTTPS 读取。更多限制和清理约定见 [EventImages.md](../doc/EventImages.md)。
 
 - 活动图片存储需求见 [EventImages.md](../doc/EventImages.md)。现有 `upload/page.xml` 使用 `es.saveBase64AsFile` 和 `es.saveBase64AsFileEx`，该示例缺少适合正式业务的上传校验，不能原样用于活动后台。
